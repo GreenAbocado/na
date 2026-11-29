@@ -1,3 +1,6 @@
 spring:
   application:
     name: project
+
+jwt:
+  expire: 30m
