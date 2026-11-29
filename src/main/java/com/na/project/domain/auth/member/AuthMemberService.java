@@ -26,10 +26,10 @@ public class AuthMemberService {
 	@Transactional(readOnly = true)
 	public AuthLoginResponse login(AuthLoginRequest request) {
 		Member member = memberRepository.findByEmailAndDeletedAtIsNull(request.email())
-			.orElseThrow(() -> new CustomException(ErrorCode.MEMBER_LOGIN_FAILED));
+			.orElseThrow(() -> new CustomException(ErrorCode.LOGIN_FAILED));
 
 		if (!passwordEncoder.matches(request.password(), member.getPassword())) {
-			throw new CustomException(ErrorCode.MEMBER_LOGIN_FAILED);
+			throw new CustomException(ErrorCode.LOGIN_FAILED);
 		}
 
 		return new AuthLoginResponse(jwtUtil.generateToken(member.getId(), MemberRole.MEMBER.name()));

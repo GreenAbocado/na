@@ -23,8 +23,13 @@ public enum ErrorCode {
 
 	SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "G500", "서버 내부 오류입니다."),
 
+	// 계정 (회원, 관리자)
+	DUPLICATED_EMAIL(HttpStatus.CONFLICT, "AC001", "이미 사용중인 이메일입니다."),
+	DUPLICATED_PHONE_NUMBER(HttpStatus.CONFLICT, "AC002", "이미 사용중인 전화번호입니다."),
+	LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "AC003", "이메일 또는 비밀번호가 올바르지 않습니다."),
+
 	// 회원
-	MEMBER_LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "M004", "이메일 또는 비밀번호가 올바르지 않습니다."),
+
 	// 상품
 
 	// 주문
