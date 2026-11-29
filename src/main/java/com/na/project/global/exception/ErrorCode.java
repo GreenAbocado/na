@@ -24,7 +24,7 @@ public enum ErrorCode {
 	SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "G500", "서버 내부 오류입니다."),
 
 	// 회원
-
+	MEMBER_LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "M004", "이메일 또는 비밀번호가 올바르지 않습니다."),
 	// 상품
 
 	// 주문
