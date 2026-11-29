@@ -1,6 +1,8 @@
 spring:
   application:
     name: project
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
 
 jwt:
   expire: 30m
