@@ -1,0 +1,41 @@
+package com.na.project.domain.admin.service;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.na.project.domain.admin.dto.request.AdminSignupRequest;
+import com.na.project.domain.admin.entity.Admin;
+import com.na.project.domain.admin.repository.AdminRepository;
+import com.na.project.global.exception.CustomException;
+import com.na.project.global.exception.ErrorCode;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AdminService {
+	private final AdminRepository adminRepository;
+	private final PasswordEncoder passwordEncoder;
+
+	@Transactional
+	public void register(AdminSignupRequest request) {
+		if (adminRepository.existsByEmail(request.email())) {
+			throw new CustomException(ErrorCode.DUPLICATED_EMAIL);
+		}
+
+		if (adminRepository.existsByPhoneNumber(request.phoneNumber())) {
+			throw new CustomException(ErrorCode.DUPLICATED_PHONE_NUMBER);
+		}
+
+		adminRepository.save(
+			Admin.builder()
+				.name(request.name())
+				.email(request.email())
+				.password(passwordEncoder.encode(request.password()))
+				.phoneNumber(request.phoneNumber())
+				.role(request.role())
+				.build()
+		);
+	}
+}
