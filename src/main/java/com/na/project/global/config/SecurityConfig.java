@@ -39,7 +39,7 @@ public class SecurityConfig {
 		// 관리자 권한별 인가는 메서드 기반으로 수행, 관리자도 회원 API에 접근 불가 (동일한 ID의 회원 API 접근 문제)
 		http.authorizeHttpRequests(auth ->
 			auth.requestMatchers(HttpMethod.POST, "/auth/admins/login", "/auth/members/login").permitAll()
-				.requestMatchers(HttpMethod.POST, "/members/signup").permitAll()
+				.requestMatchers(HttpMethod.POST, "/members/signup", "admin/admins/signup").permitAll()
 				.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
 				.requestMatchers(HttpMethod.GET, "/products", "/products/{id:\\d+}").permitAll()
 				.requestMatchers(HttpMethod.POST, "/payments/webhook").permitAll()
