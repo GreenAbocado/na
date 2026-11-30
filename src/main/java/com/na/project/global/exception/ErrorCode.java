@@ -31,7 +31,8 @@ public enum ErrorCode {
 	// 회원
 	MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "M003", "회원을 찾을 수 없습니다."),
 	// 관리자
-	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A001", "관리자가 활성 상태가 아닙니다."),
+	REQUEST_ADMIN_JWT_CHANGED(HttpStatus.UNAUTHORIZED, "A001", "관리자의 정보가 변경되었습니다. 다시 로그인 해주세요."),
+	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A002", "관리자가 활성 상태가 아닙니다."),
 
 	// 상품
 
