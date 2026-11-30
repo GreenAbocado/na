@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,12 +14,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
+import com.na.project.domain.admin.dto.response.AdminDetailResponse;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
 import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
 import com.na.project.domain.admin.service.AdminService;
 import com.na.project.global.dto.PageResponse;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 
 // AdminCheckInterceptor에 의해 항상 요청 관리자의 유효성을 보장
@@ -45,5 +48,11 @@ public class AdminController {
 	public ResponseEntity<PageResponse<AdminSummaryResponse>> getAll(
 		@Valid @ModelAttribute AdminSearchRequest request) {
 		return ResponseEntity.ok().body(adminService.getAll(request));
+	}
+
+	@PreAuthorize("hasRole('SUPER')")
+	@GetMapping("/{adminId}")
+	public ResponseEntity<AdminDetailResponse> getOne(@Positive @PathVariable Long adminId) {
+		return ResponseEntity.ok().body(adminService.getOne(adminId));
 	}
 }

@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
+import com.na.project.domain.admin.dto.response.AdminDetailResponse;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
 import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
 import com.na.project.domain.admin.entity.Admin;
@@ -45,9 +46,7 @@ public class AdminService {
 
 	@Transactional(readOnly = true)
 	public AdminMeResponse getMe(Long adminId) {
-		Admin admin = adminRepository.findById(adminId)
-			.orElseThrow(() -> new CustomException(ErrorCode.ADMIN_NOT_FOUND));
-
+		Admin admin = findById(adminId);
 		return AdminMeResponse.from(admin);
 	}
 
@@ -55,5 +54,15 @@ public class AdminService {
 	public PageResponse<AdminSummaryResponse> getAll(AdminSearchRequest request) {
 		return PageResponse.from(
 			adminRepository.findAllInPage(request.toPageable(), request.keyword(), request.role(), request.status()));
+	}
+
+	@Transactional(readOnly = true)
+	public AdminDetailResponse getOne(Long adminId) {
+		return AdminDetailResponse.from(findById(adminId));
+	}
+
+	private Admin findById(Long adminId) {
+		return adminRepository.findById(adminId)
+			.orElseThrow(()-> new CustomException(ErrorCode.ADMIN_NOT_FOUND));
 	}
 }
