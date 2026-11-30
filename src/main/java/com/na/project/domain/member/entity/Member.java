@@ -1,4 +1,4 @@
-package com.na.project.domain.member;
+package com.na.project.domain.member.entity;
 
 import com.na.project.global.entity.SoftDeleteBaseEntity;
 
@@ -13,9 +13,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Getter
 @Table(name = "members")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Member extends SoftDeleteBaseEntity {
 
 	@Id
@@ -25,12 +25,24 @@ public class Member extends SoftDeleteBaseEntity {
 	@Column(nullable = false, length = 20)
 	private String name;
 
+	@Column(nullable = false, length = 255)
+	private String password;
+
 	@Column(nullable = false, length = 50, unique = true)
 	private String email;
 
-	@Column(nullable = false)
-	private String password;
-
-	@Column(nullable = false, length = 20)
+	@Column(name = "phone_number", nullable = false, length = 20, unique = true)
 	private String phoneNumber;
+
+	public Member(String name, String email, String password, String phoneNumber) {
+		this.name = name;
+		this.email = email;
+		this.password = password;
+		this.phoneNumber = phoneNumber;
+	}
+
+	public void update(String name, String phoneNumber) {
+		this.name = name;
+		this.phoneNumber = phoneNumber;
+	}
 }
