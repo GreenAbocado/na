@@ -1,27 +1,31 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>구독 결제창 테스트 : SPARTA SHOP</title>
     <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
     <script src="config.js"></script>
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         :root {
-            --primary:   #FF6B35;
-            --accent:    #1a1a2e;
-            --success:   #00c471;
-            --danger:    #ff4757;
-            --gold:      #f5a623;
-            --text:      #1a1a1a;
-            --text-sub:  #666;
-            --border:    #e0e0e0;
-            --bg:        #f4f5f7;
-            --card:      #ffffff;
-            --radius:    10px;
-            --mono:      "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            --primary: #FF6B35;
+            --accent: #1a1a2e일;
+            --success: #00c471;
+            --danger: #ff4757;
+            --gold: #f5a623;
+            --text: #1a1a1a;
+            --text-sub: #666;
+            --border: #e0e0e0;
+            --bg: #f4f5f7;
+            --card: #ffffff;
+            --radius: 10px;
+            --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
         }
 
         body {
@@ -43,6 +47,7 @@
             align-items: center;
             gap: 16px;
         }
+
         .logo {
             font-size: 17px;
             font-weight: 900;
@@ -50,23 +55,31 @@
             letter-spacing: -0.3px;
             text-decoration: none;
         }
-        .logo span { color: var(--primary); }
+
+        .logo span {
+            color: var(--primary);
+        }
+
         .page-badge {
-            background: rgba(245,166,35,.2);
+            background: rgba(245, 166, 35, .2);
             color: var(--gold);
             font-size: 11px;
             font-weight: 700;
             padding: 2px 8px;
             border-radius: 20px;
-            border: 1px solid rgba(245,166,35,.35);
+            border: 1px solid rgba(245, 166, 35, .35);
         }
+
         .header-link {
             margin-left: auto;
-            color: rgba(255,255,255,.55);
+            color: rgba(255, 255, 255, .55);
             font-size: 12px;
             text-decoration: none;
         }
-        .header-link:hover { color: #fff; }
+
+        .header-link:hover {
+            color: #fff;
+        }
 
         /* ── 레이아웃 ── */
         .container {
@@ -88,8 +101,14 @@
             color: #7d5a00;
             line-height: 1.7;
         }
-        .guide-banner strong { color: #5a3e00; }
-        .guide-banner ol { margin: 6px 0 0 16px; }
+
+        .guide-banner strong {
+            color: #5a3e00;
+        }
+
+        .guide-banner ol {
+            margin: 6px 0 0 16px;
+        }
 
         /* ── 카드 ── */
         .card {
@@ -98,6 +117,7 @@
             border-radius: var(--radius);
             overflow: hidden;
         }
+
         .card-head {
             background: #f8f9fa;
             border-bottom: 1px solid var(--border);
@@ -106,6 +126,7 @@
             align-items: center;
             gap: 8px;
         }
+
         .step-num {
             width: 22px;
             height: 22px;
@@ -119,16 +140,19 @@
             justify-content: center;
             flex-shrink: 0;
         }
+
         .card-title {
             font-size: 13px;
             font-weight: 700;
             color: var(--text);
         }
+
         .card-sub {
             font-size: 11px;
             color: var(--text-sub);
             margin-left: auto;
         }
+
         .card-body {
             padding: 16px;
             display: flex;
@@ -137,14 +161,29 @@
         }
 
         /* ── 폼 필드 ── */
-        .field { display: flex; flex-direction: column; gap: 4px; }
-        .field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
         label {
             font-size: 12px;
             font-weight: 600;
             color: var(--text-sub);
         }
-        label .required { color: var(--primary); margin-left: 2px; }
+
+        label .required {
+            color: var(--primary);
+            margin-left: 2px;
+        }
+
         input[type="text"],
         input[type="email"],
         input[type="tel"] {
@@ -157,8 +196,15 @@
             transition: border-color .15s;
             width: 100%;
         }
-        input:focus { border-color: var(--gold); }
-        .field-hint { font-size: 11px; color: #aaa; }
+
+        input:focus {
+            border-color: var(--gold);
+        }
+
+        .field-hint {
+            font-size: 11px;
+            color: #aaa;
+        }
 
         /* ── 빌링키 발급 버튼 ── */
         #issueBtn {
@@ -174,11 +220,20 @@
             letter-spacing: -0.2px;
             transition: background .15s, opacity .15s;
         }
-        #issueBtn:hover  { background: #e0911a; }
-        #issueBtn:disabled { opacity: .55; cursor: not-allowed; }
+
+        #issueBtn:hover {
+            background: #e0911a;
+        }
+
+        #issueBtn:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
 
         /* ── 결과 패널 ── */
-        #resultPanel { display: none; }
+        #resultPanel {
+            display: none;
+        }
 
         .result-head-success {
             background: #e6faf2;
@@ -191,6 +246,7 @@
             font-size: 13px;
             color: #007a47;
         }
+
         .result-head-error {
             background: #fff0f0;
             border-bottom: 1px solid #ffc5c5;
@@ -211,6 +267,7 @@
             border-radius: 8px;
             padding: 14px;
         }
+
         .billing-key-label {
             font-size: 11px;
             font-weight: 700;
@@ -219,6 +276,7 @@
             letter-spacing: 0.5px;
             margin-bottom: 8px;
         }
+
         .billing-key-value {
             font-family: var(--mono);
             font-size: 13px;
@@ -228,6 +286,7 @@
             margin-bottom: 10px;
             line-height: 1.6;
         }
+
         .copy-btn {
             background: var(--accent);
             color: #fff;
@@ -239,8 +298,14 @@
             cursor: pointer;
             transition: background .15s;
         }
-        .copy-btn:hover  { background: #2d2d4e; }
-        .copy-btn.copied { background: var(--success); }
+
+        .copy-btn:hover {
+            background: #2d2d4e;
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+        }
 
         /* ── 보조 결과 필드 ── */
         .key-field {
@@ -250,8 +315,20 @@
             padding: 10px 14px;
             margin: 10px 16px 0;
         }
-        .key-field-label { font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
-        .key-field-row { display: flex; align-items: center; gap: 8px; }
+
+        .key-field-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .key-field-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .key-value {
             font-family: var(--mono);
             font-size: 12px;
@@ -271,10 +348,16 @@
             color: #3450a3;
             line-height: 1.7;
         }
-        .next-hint strong { font-weight: 700; }
+
+        .next-hint strong {
+            font-weight: 700;
+        }
 
         /* ── JSON 영역 ── */
-        .json-section { padding: 0 16px 16px; }
+        .json-section {
+            padding: 0 16px 16px;
+        }
+
         .json-toggle {
             background: none;
             border: none;
@@ -287,7 +370,11 @@
             gap: 4px;
             margin-top: 10px;
         }
-        .json-toggle:hover { color: var(--text); }
+
+        .json-toggle:hover {
+            color: var(--text);
+        }
+
         .json-box {
             background: #1a1a2e;
             color: #a8d8a8;
@@ -301,15 +388,18 @@
             line-height: 1.7;
             display: none;
         }
-        .json-box.open { display: block; }
+
+        .json-box.open {
+            display: block;
+        }
     </style>
 </head>
 <body>
 
 <header>
-    <a class="logo" href="/"><span>S</span>PARTA SHOP</a>
+    <a class="logo" href="/static"><span>S</span>PARTA SHOP</a>
     <span class="page-badge">구독 결제창 테스트</span>
-    <a class="header-link" href="/index.html">← 일반 결제 테스트</a>
+    <a class="header-link" href="/payment-test/index.htmlest/index.html">← 일반 결제 테스트</a>
 </header>
 
 <div class="container">
@@ -321,7 +411,8 @@
             <li>Postman으로 <strong>로그인 API</strong>를 호출해 JWT 토큰을 발급받습니다.</li>
             <li>아래 결제자 정보를 입력하고 <strong>카드 등록 (빌링키 발급)</strong>을 클릭합니다.</li>
             <li>PortOne 빌링키 발급창에서 카드 정보를 입력합니다. <br>
-                (토스페이먼츠 테스트 인증 번호: <strong>000000</strong>)</li>
+                (토스페이먼츠 테스트 인증 번호: <strong>000000</strong>)
+            </li>
             <li>발급 완료 후 화면에 표시되는 <strong>billingKey</strong>를 복사합니다.</li>
             <li>Postman으로 <strong>구독 생성 API</strong>에 billingKey(+ planId 등)를 포함해 요청합니다.<br>
                 <span style="font-size:12px;color:#a07020">※ 이 단계에서 실제 구독이 생성·활성화됩니다.</span></li>
@@ -339,20 +430,20 @@
             <div class="field-row">
                 <div class="field">
                     <label>이름 <span class="required">*</span></label>
-                    <input type="text" id="payerName" value="홍길동" />
+                    <input type="text" id="payerName" value="홍길동"/>
                 </div>
                 <div class="field">
                     <label>이메일 <span class="required">*</span></label>
-                    <input type="email" id="payerEmail" value="test@example.com" />
+                    <input type="email" id="payerEmail" value="test@example.com"/>
                 </div>
                 <div class="field">
                     <label>연락처 <span class="required">*</span></label>
-                    <input type="tel" id="payerPhone" value="01012345678" />
+                    <input type="tel" id="payerPhone" value="01012345678"/>
                 </div>
             </div>
             <div class="field">
                 <label>발급 이름 (빌링키 식별용)</label>
-                <input type="text" id="issueName" value="스파르타 멤버십" />
+                <input type="text" id="issueName" value="스파르타 멤버십"/>
                 <span class="field-hint">PortOne 콘솔 빌링키 목록에서 이 이름으로 표시됩니다.</span>
             </div>
         </div>
@@ -382,7 +473,9 @@
                 <div class="key-field-label">issueId</div>
                 <div class="key-field-row">
                     <span class="key-value" id="resultIssueId">—</span>
-                    <button class="copy-btn" onclick="copyValue('resultIssueId', this)" style="font-size:11px;padding:4px 8px;">복사</button>
+                    <button class="copy-btn" onclick="copyValue('resultIssueId', this)"
+                            style="font-size:11px;padding:4px 8px;">복사
+                    </button>
                 </div>
             </div>
 
@@ -420,10 +513,10 @@
 <script>
     /* ── 빌링키 발급 ── */
     async function issueBillingKey() {
-        const fullName    = document.getElementById("payerName").value.trim()  || "홍길동";
-        const email       = document.getElementById("payerEmail").value.trim() || "test@example.com";
+        const fullName = document.getElementById("payerName").value.trim() || "홍길동";
+        const email = document.getElementById("payerEmail").value.trim() || "test@example.com";
         const phoneNumber = document.getElementById("payerPhone").value.trim() || "01012345678";
-        const issueName   = document.getElementById("issueName").value.trim()  || "스파르타 멤버십";
+        const issueName = document.getElementById("issueName").value.trim() || "스파르타 멤버십";
 
         const btn = document.getElementById("issueBtn");
         btn.disabled = true;
@@ -432,12 +525,12 @@
 
         try {
             const response = await PortOne.requestIssueBillingKey({
-                storeId:          CONFIG.storeId,
-                channelKey:       CONFIG.subscriptionChannelKey,
+                storeId: CONFIG.storeId,
+                channelKey: CONFIG.subscriptionChannelKey,
                 billingKeyMethod: "CARD",
-                issueId:          "BILLING-" + Date.now(),
+                issueId: "BILLING-" + Date.now(),
                 issueName,
-                customer: { fullName, email, phoneNumber },
+                customer: {fullName, email, phoneNumber},
             });
 
             showSuccess(response);
@@ -471,7 +564,7 @@
 
         const payload = e && typeof e === "object"
             ? e
-            : { message: String(e) };
+            : {message: String(e)};
         document.getElementById("errorJson").textContent =
             JSON.stringify(payload, null, 2);
         document.getElementById("errorJson").classList.add("open");
