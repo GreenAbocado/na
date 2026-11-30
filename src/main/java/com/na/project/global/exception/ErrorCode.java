@@ -17,13 +17,34 @@ public enum ErrorCode {
 	REQUEST_METHOD_INVALID(HttpStatus.METHOD_NOT_ALLOWED, "G004", "HTTP 메서드가 잘못되었습니다."),
 	REQUEST_MEDIA_INVALID(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "G005", "지원하지 않는 미디어 타입입니다."),
 
+	REQUEST_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "G006", "인증되지 않은 사용자입니다."),
+	REQUEST_FORBIDDEN(HttpStatus.FORBIDDEN, "G007", "권한이 없는 사용자입니다."),
+	REQUEST_JWT_EXPIRED(HttpStatus.UNAUTHORIZED, "G008", "토큰이 만료되었습니다."),
+
 	SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "G500", "서버 내부 오류입니다."),
 
+	// 계정 (회원, 관리자)
+	DUPLICATED_EMAIL(HttpStatus.CONFLICT, "AC001", "이미 사용중인 이메일입니다."),
+	DUPLICATED_PHONE_NUMBER(HttpStatus.CONFLICT, "AC002", "이미 사용중인 전화번호입니다."),
+	LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "AC003", "이메일 또는 비밀번호가 올바르지 않습니다."),
+
 	// 회원
+
+	// 관리자
+	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A001", "관리자가 활성 상태가 아닙니다."),
 
 	// 상품
 
 	// 주문
+
+	// 결제
+	// Payment
+	PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "P001", "존재하지 않는 결제입니다."),
+	FORBIDDEN_PAYMENT(HttpStatus.FORBIDDEN, "P002", "본인의 주문·결제가 아닙니다."),
+	AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "P003", "결제 금액이 주문 금액과 일치하지 않습니다."),
+	PAYMENT_NOT_PAID(HttpStatus.BAD_REQUEST, "P004", "PG사 결제가 완료되지 않았습니다."),
+	INVALID_PAYMENT_STATUS(HttpStatus.CONFLICT, "P005", "현재 결제 상태에서 처리할 수 없는 요청입니다."),
+	PG_COMMUNICATION_ERROR(HttpStatus.BAD_GATEWAY, "P006", "결제사와의 통신에 실패했습니다."),
 	WEBHOOK_EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "W001", "웹훅 이벤트를 찾을 수 없습니다.")
 	// ...
 
