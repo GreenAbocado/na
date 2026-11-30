@@ -59,4 +59,5 @@ public class MemberController {
 		memberService.changePassword(memberId, request);
 		return ResponseEntity.noContent().build();
 	}
+
 }
