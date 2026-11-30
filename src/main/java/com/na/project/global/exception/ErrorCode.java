@@ -29,7 +29,7 @@ public enum ErrorCode {
 	LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "AC003", "이메일 또는 비밀번호가 올바르지 않습니다."),
 
 	// 회원
-
+	MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "M003", "회원을 찾을 수 없습니다."),
 	// 관리자
 	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A001", "관리자가 활성 상태가 아닙니다.");
 
