@@ -1,4 +1,4 @@
-package com.na.project.infra.webhook;
+package com.na.project.infra.portone.webhook;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
