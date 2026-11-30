@@ -2,7 +2,7 @@ package com.na.project.global.config;
 
 // SecurityConfig에서만 예외적으로 domain 패키지 의존
 
-import static com.na.project.domain.admin.AdminRole.*;
+import static com.na.project.domain.admin.entity.AdminRole.*;
 import static com.na.project.domain.member.MemberRole.*;
 
 import org.springframework.context.annotation.Bean;

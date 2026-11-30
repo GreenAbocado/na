@@ -1,4 +1,4 @@
-package com.na.project.domain.admin;
+package com.na.project.domain.admin.entity;
 
 import com.na.project.global.entity.SoftDeleteBaseEntity;
 
