@@ -17,9 +17,21 @@ public enum ErrorCode {
 	REQUEST_METHOD_INVALID(HttpStatus.METHOD_NOT_ALLOWED, "G004", "HTTP 메서드가 잘못되었습니다."),
 	REQUEST_MEDIA_INVALID(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "G005", "지원하지 않는 미디어 타입입니다."),
 
+	REQUEST_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "G006", "인증되지 않은 사용자입니다."),
+	REQUEST_FORBIDDEN(HttpStatus.FORBIDDEN, "G007", "권한이 없는 사용자입니다."),
+	REQUEST_JWT_EXPIRED(HttpStatus.UNAUTHORIZED, "G008", "토큰이 만료되었습니다."),
+
 	SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "G500", "서버 내부 오류입니다."),
 
+	// 계정 (회원, 관리자)
+	DUPLICATED_EMAIL(HttpStatus.CONFLICT, "AC001", "이미 사용중인 이메일입니다."),
+	DUPLICATED_PHONE_NUMBER(HttpStatus.CONFLICT, "AC002", "이미 사용중인 전화번호입니다."),
+	LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "AC003", "이메일 또는 비밀번호가 올바르지 않습니다."),
+
 	// 회원
+
+	// 관리자
+	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A001", "관리자가 활성 상태가 아닙니다.");
 
 	// 상품
 

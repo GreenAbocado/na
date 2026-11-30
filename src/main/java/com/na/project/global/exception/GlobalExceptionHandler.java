@@ -4,6 +4,7 @@ import static com.na.project.global.exception.ErrorCode.*;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -70,6 +71,12 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
 	public ResponseEntity<ErrorResponse> handleHttpMediaTypeNotSupportException(HttpServletRequest request) {
 		return handleError(request, REQUEST_MEDIA_INVALID);
+	}
+
+	// 메서드 기반 인가(@PreAuthorize), CustomAccessDeniedHandler에서 처리되도록 다시 던짐
+	@ExceptionHandler(AccessDeniedException.class)
+	public void handleAccessDeniedException(AccessDeniedException e) {
+		throw e;
 	}
 
 	// 서버 내부 오류 (잡지 못한 클라 오류도 포함)

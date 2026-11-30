@@ -15,3 +15,6 @@ spring:
 logging:
   level:
     com.na.project: debug
+
+jwt:
+  secret: Db8dNwg+KWAqZymIhpRSN0gJAnNXxt99crCFC+eA/jQ=
