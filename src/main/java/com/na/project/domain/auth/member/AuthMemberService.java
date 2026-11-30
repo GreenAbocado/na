@@ -6,9 +6,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.na.project.domain.auth.dto.AuthLoginRequest;
 import com.na.project.domain.auth.dto.AuthLoginResponse;
-import com.na.project.domain.member.Member;
-import com.na.project.domain.member.MemberRepository;
 import com.na.project.domain.member.MemberRole;
+import com.na.project.domain.member.entity.Member;
+import com.na.project.domain.member.repository.MemberRepository;
 import com.na.project.global.exception.CustomException;
 import com.na.project.global.exception.ErrorCode;
 import com.na.project.global.security.jwt.JwtUtil;
