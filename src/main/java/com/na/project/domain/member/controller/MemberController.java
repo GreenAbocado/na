@@ -5,12 +5,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.na.project.domain.member.dto.MemberPasswordUpdateRequest;
 import com.na.project.domain.member.dto.MemberResponse;
 import com.na.project.domain.member.dto.MemberSignupRequest;
 import com.na.project.domain.member.dto.MemberUpdateRequest;
@@ -47,6 +49,14 @@ public class MemberController {
 	@DeleteMapping("/me")
 	public ResponseEntity<Void> delete(@AuthenticationPrincipal Long memberId) {
 		memberService.delete(memberId);
+		return ResponseEntity.noContent().build();
+	}
+
+	@PatchMapping("/me/password")
+	public ResponseEntity<Void> changePassword(
+		@AuthenticationPrincipal Long memberId,
+		@Valid @RequestBody MemberPasswordUpdateRequest request) {
+		memberService.changePassword(memberId, request);
 		return ResponseEntity.noContent().build();
 	}
 }

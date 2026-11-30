@@ -4,6 +4,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.na.project.domain.member.dto.MemberPasswordUpdateRequest;
 import com.na.project.domain.member.dto.MemberResponse;
 import com.na.project.domain.member.dto.MemberSignupRequest;
 import com.na.project.domain.member.dto.MemberUpdateRequest;
@@ -65,5 +66,16 @@ public class MemberService {
 	private Member findActiveMember(Long memberId) {
 		return memberRepository.findByIdAndDeletedAtIsNull(memberId)
 			.orElseThrow(() -> new CustomException(ErrorCode.MEMBER_NOT_FOUND));
+	}
+	
+	@Transactional
+	public void changePassword(Long memberId, MemberPasswordUpdateRequest request) {
+		Member member = findActiveMember(memberId);
+
+		if (!passwordEncoder.matches(request.currentPassword(), member.getPassword())) {
+			throw new CustomException(ErrorCode.PASSWORD_MISMATCH);
+		}
+
+		member.changePassword(passwordEncoder.encode(request.newPassword()));
 	}
 }
