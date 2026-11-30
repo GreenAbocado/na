@@ -31,7 +31,7 @@ public enum ErrorCode {
 	// 회원
 
 	// 관리자
-	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A001", "관리자가 활성 상태가 아닙니다.");
+	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A001", "관리자가 활성 상태가 아닙니다."),
 
 	// 상품
 
