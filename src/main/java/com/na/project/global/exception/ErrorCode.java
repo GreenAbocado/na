@@ -24,7 +24,7 @@ public enum ErrorCode {
 	// 상품
 
 	// 주문
-
+	WEBHOOK_EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "W001", "웹훅 이벤트를 찾을 수 없습니다.")
 	// ...
 
 	;
