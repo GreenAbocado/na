@@ -1,3 +1,9 @@
 jwt:
   expire: 30m
   secret: AAwgRX9mSCRWB8WE59BcsgzK+Z5Qn1kPG/Z2nJwaQCY=
+
+portone:
+  base-url: "https://api.portone.io"
+  api-secret: ${PORTONE_API_SECRET:}
+  store-id: ${PORTONE_STORE_ID:}
+  channel-key: ${PORTONE_CHANNEL_KEY:}
