@@ -2,16 +2,21 @@ package com.na.project.domain.admin.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
+import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
 import com.na.project.domain.admin.service.AdminService;
+import com.na.project.global.dto.PageResponse;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,5 +38,12 @@ public class AdminController {
 	@GetMapping("/me")
 	public ResponseEntity<AdminMeResponse> getMe(@AuthenticationPrincipal Long adminId) {
 		return ResponseEntity.ok().body(adminService.getMe(adminId));
+	}
+
+	@PreAuthorize("hasRole('SUPER')")
+	@GetMapping
+	public ResponseEntity<PageResponse<AdminSummaryResponse>> getAll(
+		@Valid @ModelAttribute AdminSearchRequest request) {
+		return ResponseEntity.ok().body(adminService.getAll(request));
 	}
 }

@@ -4,10 +4,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
+import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
 import com.na.project.domain.admin.entity.Admin;
 import com.na.project.domain.admin.repository.AdminRepository;
+import com.na.project.global.dto.PageResponse;
 import com.na.project.global.exception.CustomException;
 import com.na.project.global.exception.ErrorCode;
 
@@ -46,5 +49,11 @@ public class AdminService {
 			.orElseThrow(() -> new CustomException(ErrorCode.ADMIN_NOT_FOUND));
 
 		return AdminMeResponse.from(admin);
+	}
+
+	@Transactional(readOnly = true)
+	public PageResponse<AdminSummaryResponse> getAll(AdminSearchRequest request) {
+		return PageResponse.from(
+			adminRepository.findAllInPage(request.toPageable(), request.keyword(), request.role(), request.status()));
 	}
 }
