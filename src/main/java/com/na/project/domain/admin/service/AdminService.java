@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
+import com.na.project.domain.admin.dto.response.AdminMeResponse;
 import com.na.project.domain.admin.entity.Admin;
 import com.na.project.domain.admin.repository.AdminRepository;
 import com.na.project.global.exception.CustomException;
@@ -37,5 +38,13 @@ public class AdminService {
 				.role(request.role())
 				.build()
 		);
+	}
+
+	@Transactional(readOnly = true)
+	public AdminMeResponse getMe(Long adminId) {
+		Admin admin = adminRepository.findById(adminId)
+			.orElseThrow(() -> new CustomException(ErrorCode.ADMIN_NOT_FOUND));
+
+		return AdminMeResponse.from(admin);
 	}
 }
