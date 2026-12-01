@@ -92,4 +92,9 @@ public class MemberService {
 
 		member.changePassword(passwordEncoder.encode(request.newPassword()));
 	}
+
+	@Transactional(readOnly = true)
+	public Member findById(Long memberId) {
+		return findActiveMember(memberId);
+	}
 }
