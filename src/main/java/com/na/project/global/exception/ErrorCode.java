@@ -27,6 +27,7 @@ public enum ErrorCode {
 	DUPLICATED_EMAIL(HttpStatus.CONFLICT, "AC001", "이미 사용중인 이메일입니다."),
 	DUPLICATED_PHONE_NUMBER(HttpStatus.CONFLICT, "AC002", "이미 사용중인 전화번호입니다."),
 	LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "AC003", "이메일 또는 비밀번호가 올바르지 않습니다."),
+	PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "AC004", "현재 비밀번호가 일치하지 않습니다."),   // ★ 추가
 
 	// 회원
 	MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "M003", "회원을 찾을 수 없습니다."),

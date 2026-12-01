@@ -15,6 +15,20 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+
+/*
+ * 	관리자 비즈니스 규칙
+ *	SUPER: 전체 권한
+ * 	CS: 고객 응대 관련
+ * 	OPERATOR: 전반적인 서비스 운영
+ *
+ *	SUPER는 전체/단건 관리자 조회, 상태/역할 변경, 가입 승인/거부 가능
+ *	SUPER 간에 상태/역할 변경 불가
+ * 	마지막 SUPER 관리자는 상태/역할 변경, 탈퇴 불가
+ *
+ * 	탈퇴 시 개인정보 보호 및 재가입을 위해 email, phone_number 필드를 d_{id}로 변경
+ * */
+
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
@@ -57,5 +71,14 @@ public class Admin extends SoftDeleteBaseEntity {
 
 	public boolean isActive() {
 		return status == AdminStatus.ACTIVE;
+	}
+
+	public void updateProfile(String name, String phoneNumber) {
+		this.name = name;
+		this.phoneNumber = phoneNumber;
+	}
+
+	public void changePassword(String password) {
+		this.password = password;
 	}
 }

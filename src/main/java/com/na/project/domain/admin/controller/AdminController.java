@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -13,9 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.na.project.domain.admin.dto.request.AdminPasswordUpdateRequest;
+import com.na.project.domain.admin.dto.request.AdminProfileUpdateRequest;
 import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
-import com.na.project.domain.admin.dto.request.AdminUpdateRequest;
 import com.na.project.domain.admin.dto.response.AdminDetailResponse;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
 import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
@@ -60,7 +62,14 @@ public class AdminController {
 
 	@PutMapping("/me/profile")
 	public ResponseEntity<AdminMeResponse> updateProfile(@AuthenticationPrincipal Long adminId,
-		@Valid @RequestBody AdminUpdateRequest request) {
+		@Valid @RequestBody AdminProfileUpdateRequest request) {
 		return ResponseEntity.ok().body(adminService.updateProfile(adminId, request));
+	}
+
+	@PatchMapping("/me/password")
+	public ResponseEntity<Void> updatePassword(@AuthenticationPrincipal Long adminId,
+		@Valid @RequestBody AdminPasswordUpdateRequest request) {
+		adminService.updatePassword(adminId, request);
+		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 	}
 }

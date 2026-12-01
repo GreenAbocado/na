@@ -4,9 +4,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.na.project.domain.admin.dto.request.AdminPasswordUpdateRequest;
+import com.na.project.domain.admin.dto.request.AdminProfileUpdateRequest;
 import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
-import com.na.project.domain.admin.dto.request.AdminUpdateRequest;
 import com.na.project.domain.admin.dto.response.AdminDetailResponse;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
 import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
@@ -63,13 +64,23 @@ public class AdminService {
 	}
 
 	@Transactional
-	public AdminMeResponse updateProfile(Long adminId, AdminUpdateRequest request) {
+	public AdminMeResponse updateProfile(Long adminId, AdminProfileUpdateRequest request) {
 		if (adminRepository.existsByPhoneNumber(request.phoneNumber())) {
 			throw new CustomException(ErrorCode.DUPLICATED_PHONE_NUMBER);
 		}
 		Admin admin = findById(adminId);
 		admin.updateProfile(request.name(), request.phoneNumber());
 		return AdminMeResponse.from(admin);
+	}
+
+	@Transactional
+	public void updatePassword(Long adminId, AdminPasswordUpdateRequest request) {
+		Admin admin = findById(adminId);
+
+		if (!passwordEncoder.matches(request.currentPassword(), admin.getPassword())) {
+			throw new CustomException(ErrorCode.PASSWORD_MISMATCH);
+		}
+		admin.changePassword(passwordEncoder.encode(request.newPassword()));
 	}
 
 	private Admin findById(Long adminId) {
