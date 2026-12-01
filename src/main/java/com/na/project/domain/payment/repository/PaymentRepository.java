@@ -1,6 +1,7 @@
 package com.na.project.domain.payment.repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,7 +14,15 @@ import com.na.project.domain.payment.entity.PaymentStatus;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
-    // 웹훅(명현 님)과 Confirm 모두 이걸로 결제를 찾음
+	// 주문 단건 조회
+	@Query("SELECT p.id FROM Payment p WHERE p.order.id = :orderId")
+	Optional<Long> findIdByOrderId(@Param("orderId") Long orderId);
+
+	// 주문 목록 조회
+	@Query("SELECT p.order.id, p.id FROM Payment p WHERE p.order.id IN :orderIds")
+	List<Object[]> findIdsByOrderIds(@Param("orderIds") List<Long> orderIds);
+
+	// 웹훅(명현 님)과 Confirm 모두 이걸로 결제를 찾음
     Optional<Payment> findByPortonePaymentId(String portonePaymentId);
 
     /**
