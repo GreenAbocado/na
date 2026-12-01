@@ -76,6 +76,9 @@ public class Payment extends BaseEntity {
 
     private Payment(Long orderId, int totalAmount) {
         this.orderId = orderId;
+        this.totalAmount = totalAmount;
+        this.portonePaymentId = "pay_" + UUID.randomUUID();
+        this.status = PaymentStatus.IN_PROGRESS;
         // 나머지(portonePaymentId, totalAmount, status)는 그대로
     }
 
