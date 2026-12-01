@@ -17,13 +17,13 @@ public class ProductUpdateRequest {
 
 	@NotBlank(message = "상품명은 필수입니다.")
 	@Size(max = 200, message = "상품명은 200자 이내여야 합니다.")
-	private final String name;
+	private String name;
 
 	@Min(value = 0, message = "가격은 0 이상이어야 합니다.")
-	private final int price;
+	private int price;
 
 	@Min(value = 0, message = "재고는 0 이상이어야 합니다.")
-	private final int stock;
+	private int stock;
 
-	private final String description;
+	private String description;
 }
