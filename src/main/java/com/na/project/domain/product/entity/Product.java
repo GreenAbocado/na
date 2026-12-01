@@ -74,5 +74,4 @@ public class Product extends SoftDeleteBaseEntity {
 	public void update(String name, int price, int stock, String description) {
 		configureProduct(name, price, stock, description);
 	}
-
 }
