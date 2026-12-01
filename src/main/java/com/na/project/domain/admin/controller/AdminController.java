@@ -95,4 +95,16 @@ public class AdminController {
 		@RequestBody AdminStatusChangeRequest request) {
 		return ResponseEntity.ok().body(adminService.changeStatus(adminId, request));
 	}
+
+	@PreAuthorize("hasRole('SUPER')")
+	@PostMapping("/{adminId}/approval")
+	public ResponseEntity<AdminDetailResponse> approve(@PathVariable Long adminId) {
+		return ResponseEntity.ok().body(adminService.approve(adminId));
+	}
+
+	@PreAuthorize("hasRole('SUPER')")
+	@PostMapping("/{adminId}/rejection")
+	public ResponseEntity<AdminDetailResponse> reject(@PathVariable Long adminId) {
+		return ResponseEntity.ok().body(adminService.reject(adminId));
+	}
 }

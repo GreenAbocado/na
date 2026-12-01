@@ -32,11 +32,6 @@ public class AdminService {
 	@Transactional
 	public void register(AdminSignupRequest request) {
 
-		// 슈퍼 관리자로는 가입 불가
-		if (request.role() == AdminRole.SUPER) {
-			throw new CustomException(ErrorCode.INVALID_SIGNUP_ROLE);
-		}
-
 		if (adminRepository.existsByEmail(request.email())) {
 			throw new CustomException(ErrorCode.DUPLICATED_EMAIL);
 		}
@@ -114,14 +109,29 @@ public class AdminService {
 	@Transactional
 	public AdminDetailResponse changeRole(Long adminId, AdminRoleChangeRequest request) {
 		Admin admin = findByIdAndDeletedAtIsNull(adminId);
-		admin.changeRole(request.changeRole());
+		admin.changeRole(request.newRole());
 		return AdminDetailResponse.from(admin);
 	}
 
 	@Transactional
 	public AdminDetailResponse changeStatus(Long adminId, AdminStatusChangeRequest request) {
 		Admin admin = findByIdAndDeletedAtIsNull(adminId);
-		admin.changeStatus(request.status());
+		admin.changeStatus(request.newStatus());
+		return AdminDetailResponse.from(admin);
+	}
+
+	// TODO: 동시성 락 (거절했는데 동시에 승인해서 다시 승인되는 경우), reject()도
+	@Transactional
+	public AdminDetailResponse approve(Long adminId) {
+		Admin admin = findByIdAndDeletedAtIsNull(adminId);
+		admin.approve();
+		return AdminDetailResponse.from(admin);
+	}
+
+	@Transactional
+	public AdminDetailResponse reject(Long adminId) {
+		Admin admin = findByIdAndDeletedAtIsNull(adminId);
+		admin.reject();
 		return AdminDetailResponse.from(admin);
 	}
 

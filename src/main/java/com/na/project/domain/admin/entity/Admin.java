@@ -64,6 +64,9 @@ public class Admin extends SoftDeleteBaseEntity {
 
 	@Builder
 	private Admin(String name, String email, String password, String phoneNumber, AdminRole role) {
+		if (role == AdminRole.SUPER) {
+			throw new CustomException(ErrorCode.INVALID_SIGNUP_ROLE);
+		}
 		this.name = name;
 		this.email = email;
 		this.password = password;
@@ -105,7 +108,7 @@ public class Admin extends SoftDeleteBaseEntity {
 			throw new CustomException(ErrorCode.SUPER_CHANGE_REJECTED);
 		}
 
-		// SUPER 관리자로 변경했는데 활성상태가 아니면 막혀버리는 경우 대비 (슈퍼 관리자의 상태 변경은 불가)
+		// SUPER 관리자로 변경하는데 활성상태가 아니면 이후 요청부터 막혀버리는 경우 대비 (슈퍼 관리자의 상태 변경은 불가)
 		if (newRole == AdminRole.SUPER && !isActive()) {
 			throw new CustomException(ErrorCode.ADMIN_NOT_ACTIVE);
 		}
@@ -123,5 +126,21 @@ public class Admin extends SoftDeleteBaseEntity {
 			throw new CustomException(ErrorCode.ADMIN_STATUS_CHANGE_REJECTED);
 		}
 		this.status = newStatus;
+	}
+
+	public void approve() {
+		if (status != AdminStatus.PENDING) {
+			throw new CustomException(ErrorCode.ADMIN_STATUS_CHANGE_REJECTED);
+		}
+
+		this.status = AdminStatus.ACTIVE;
+	}
+
+	public void reject() {
+		if (status != AdminStatus.PENDING) {
+			throw new CustomException(ErrorCode.ADMIN_STATUS_CHANGE_REJECTED);
+		}
+
+		this.status = AdminStatus.REJECTED;
 	}
 }
