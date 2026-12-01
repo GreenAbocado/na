@@ -36,6 +36,9 @@ public enum ErrorCode {
 
 	// 상품
 
+	//장바구니
+	CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "C001","장바구니 항목을 찾을 수 없습니다."),
+	CART_ITEM_INVALID_QUANTITY(HttpStatus.BAD_REQUEST, "C002","장바구니 수량은 1 이상이어야 합니다."),
 	// 주문
 
 	// 결제
