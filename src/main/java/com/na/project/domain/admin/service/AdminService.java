@@ -6,8 +6,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.na.project.domain.admin.dto.request.AdminPasswordUpdateRequest;
 import com.na.project.domain.admin.dto.request.AdminProfileUpdateRequest;
+import com.na.project.domain.admin.dto.request.AdminRoleChangeRequest;
 import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
+import com.na.project.domain.admin.dto.request.AdminStatusChangeRequest;
 import com.na.project.domain.admin.dto.response.AdminDetailResponse;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
 import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
@@ -29,6 +31,12 @@ public class AdminService {
 
 	@Transactional
 	public void register(AdminSignupRequest request) {
+
+		// 슈퍼 관리자로는 가입 불가
+		if (request.role() == AdminRole.SUPER) {
+			throw new CustomException(ErrorCode.INVALID_SIGNUP_ROLE);
+		}
+
 		if (adminRepository.existsByEmail(request.email())) {
 			throw new CustomException(ErrorCode.DUPLICATED_EMAIL);
 		}
@@ -50,7 +58,7 @@ public class AdminService {
 
 	@Transactional(readOnly = true)
 	public AdminMeResponse getMe(Long adminId) {
-		Admin admin = findById(adminId);
+		Admin admin = findByIdAndDeletedAtIsNull(adminId);
 		return AdminMeResponse.from(admin);
 	}
 
@@ -60,14 +68,17 @@ public class AdminService {
 			adminRepository.findAllInPage(request.toPageable(), request.keyword(), request.role(), request.status()));
 	}
 
+	// 탈퇴 회원까지 조회 가능
 	@Transactional(readOnly = true)
 	public AdminDetailResponse getOne(Long adminId) {
-		return AdminDetailResponse.from(findById(adminId));
+		Admin admin = adminRepository.findById(adminId)
+			.orElseThrow(() -> new CustomException(ErrorCode.ADMIN_NOT_FOUND));
+		return AdminDetailResponse.from(admin);
 	}
 
 	@Transactional
 	public AdminMeResponse updateProfile(Long adminId, AdminProfileUpdateRequest request) {
-		Admin admin = findById(adminId);
+		Admin admin = findByIdAndDeletedAtIsNull(adminId);
 
 		if (!admin.getPhoneNumber().equals(request.phoneNumber()) && adminRepository.existsByPhoneNumber(
 			request.phoneNumber())) {
@@ -79,7 +90,7 @@ public class AdminService {
 
 	@Transactional
 	public void updatePassword(Long adminId, AdminPasswordUpdateRequest request) {
-		Admin admin = findById(adminId);
+		Admin admin = findByIdAndDeletedAtIsNull(adminId);
 
 		if (!passwordEncoder.matches(request.currentPassword(), admin.getPassword())) {
 			throw new CustomException(ErrorCode.PASSWORD_MISMATCH);
@@ -90,7 +101,7 @@ public class AdminService {
 	// TODO: 동시성 락 (동시에 2명 이상의 슈퍼관리자가 탈퇴할 때 슈퍼관리자가 없어질 수 있음)
 	@Transactional
 	public void deleteMe(Long adminId) {
-		Admin admin = findById(adminId);
+		Admin admin = findByIdAndDeletedAtIsNull(adminId);
 
 		// 마지막 SUPER 관리자 탈퇴 불가
 		if (admin.isSuper() && adminRepository.countByRoleAndStatusAndDeletedAtIsNull(AdminRole.SUPER,
@@ -100,8 +111,27 @@ public class AdminService {
 		admin.delete();
 	}
 
-	private Admin findById(Long adminId) {
-		return adminRepository.findById(adminId)
+	@Transactional
+	public AdminDetailResponse changeRole(Long adminId, AdminRoleChangeRequest request) {
+		Admin admin = findByIdAndDeletedAtIsNull(adminId);
+		admin.changeRole(request.changeRole());
+		return AdminDetailResponse.from(admin);
+	}
+
+	@Transactional
+	public AdminDetailResponse changeStatus(Long adminId, AdminStatusChangeRequest request) {
+		Admin admin = findByIdAndDeletedAtIsNull(adminId);
+		admin.changeStatus(request.status());
+		return AdminDetailResponse.from(admin);
+	}
+
+	/*
+		탈퇴하지 않은 관리자 조회 (본인/타 관리자 공용)
+		본인은 인터셉터에서 확인하지만, 통과 직후 탈퇴될 가능성을 고려해 함께 확인
+		(성능 차이는 크지 않음. 단, 조회 이후의 탈퇴는 막지 못함)
+	 */
+	private Admin findByIdAndDeletedAtIsNull(Long adminId) {
+		return adminRepository.findByIdAndDeletedAtIsNull(adminId)
 			.orElseThrow(() -> new CustomException(ErrorCode.ADMIN_NOT_FOUND));
 	}
 }

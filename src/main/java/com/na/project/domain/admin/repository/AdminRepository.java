@@ -35,4 +35,6 @@ public interface AdminRepository extends JpaRepository<Admin, Long> {
 		@Param("role") AdminRole role, @Param("status") AdminStatus status);
 
 	int countByRoleAndStatusAndDeletedAtIsNull(AdminRole role, AdminStatus status);
+
+	Optional<Admin> findByIdAndDeletedAtIsNull(Long adminId);
 }

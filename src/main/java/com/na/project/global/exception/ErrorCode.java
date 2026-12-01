@@ -37,6 +37,9 @@ public enum ErrorCode {
 	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A002", "관리자가 활성 상태가 아닙니다."),
 	ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "A003", "관리자를 찾을 수 없습니다."),
 	LAST_SUPER_ADMIN(HttpStatus.CONFLICT, "A004", "마지막 슈퍼 관리자이므로 탈퇴할 수 없습니다."),
+	INVALID_SIGNUP_ROLE(HttpStatus.BAD_REQUEST, "A005", "슈퍼 관리자로 가입할 수 없습니다."),
+	SUPER_CHANGE_REJECTED(HttpStatus.BAD_REQUEST, "A006", "슈퍼 관리자를 변경할 수 없습니다."),
+	ADMIN_STATUS_CHANGE_REJECTED(HttpStatus.BAD_REQUEST, "A007", "변경할 수 없는 관리자 상태입니다."),
 
 	// 상품
 

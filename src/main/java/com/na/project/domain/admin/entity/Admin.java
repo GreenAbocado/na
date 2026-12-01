@@ -1,6 +1,8 @@
 package com.na.project.domain.admin.entity;
 
 import com.na.project.global.entity.SoftDeleteBaseEntity;
+import com.na.project.global.exception.CustomException;
+import com.na.project.global.exception.ErrorCode;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,6 +26,7 @@ import lombok.NoArgsConstructor;
  *
  *	SUPER는 전체/단건 관리자 조회, 상태/역할 변경, 가입 승인/거부 가능
  *	SUPER 간에 상태/역할 변경 불가
+ * 	SUPER 관리자는 가입 불가 (역할 변경으로만 가능)
  * 	마지막 SUPER 관리자는 상태/역할 변경, 탈퇴 불가
  *
  * 	탈퇴 시 개인정보 보호 및 재가입을 위해 email, phone_number, password 필드를 d_{id}로 변경
@@ -94,5 +97,31 @@ public class Admin extends SoftDeleteBaseEntity {
 		this.email = deleted;
 		this.phoneNumber = deleted;
 		this.password = deleted;
+	}
+
+	// SUPER 관리자 제외 역할 변경 가능 (관리자 상태와 상관없이 변경 가능)
+	public void changeRole(AdminRole newRole) {
+		if (!role.isChangeable()) {
+			throw new CustomException(ErrorCode.SUPER_CHANGE_REJECTED);
+		}
+
+		// SUPER 관리자로 변경했는데 활성상태가 아니면 막혀버리는 경우 대비 (슈퍼 관리자의 상태 변경은 불가)
+		if (newRole == AdminRole.SUPER && !isActive()) {
+			throw new CustomException(ErrorCode.ADMIN_NOT_ACTIVE);
+		}
+
+		this.role = newRole;
+	}
+
+	// SUPER 관리자 제외 상태 변경 가능
+	public void changeStatus(AdminStatus newStatus) {
+		if (!role.isChangeable()) {
+			throw new CustomException(ErrorCode.SUPER_CHANGE_REJECTED);
+		}
+
+		if (!status.canTransitTo(newStatus)) {
+			throw new CustomException(ErrorCode.ADMIN_STATUS_CHANGE_REJECTED);
+		}
+		this.status = newStatus;
 	}
 }

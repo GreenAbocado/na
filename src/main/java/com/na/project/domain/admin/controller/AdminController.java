@@ -17,8 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.na.project.domain.admin.dto.request.AdminPasswordUpdateRequest;
 import com.na.project.domain.admin.dto.request.AdminProfileUpdateRequest;
+import com.na.project.domain.admin.dto.request.AdminRoleChangeRequest;
 import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
+import com.na.project.domain.admin.dto.request.AdminStatusChangeRequest;
 import com.na.project.domain.admin.dto.response.AdminDetailResponse;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
 import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
@@ -78,5 +80,19 @@ public class AdminController {
 	public ResponseEntity<Void> deleteMe(@AuthenticationPrincipal Long adminId) {
 		adminService.deleteMe(adminId);
 		return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+	}
+
+	@PreAuthorize("hasRole('SUPER')")
+	@PutMapping("/{adminId}/role")
+	public ResponseEntity<AdminDetailResponse> changeRole(@PathVariable Long adminId,
+		@RequestBody AdminRoleChangeRequest request) {
+		return ResponseEntity.ok().body(adminService.changeRole(adminId, request));
+	}
+
+	@PreAuthorize("hasRole('SUPER')")
+	@PutMapping("/{adminId}/status")
+	public ResponseEntity<AdminDetailResponse> changeStatus(@PathVariable Long adminId,
+		@RequestBody AdminStatusChangeRequest request) {
+		return ResponseEntity.ok().body(adminService.changeStatus(adminId, request));
 	}
 }
