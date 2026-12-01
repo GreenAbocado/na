@@ -1,4 +1,4 @@
-가package com.na.project.domain.order.dto;
+package com.na.project.domain.order.dto;
 
 import com.na.project.domain.order.entity.Order;
 import com.na.project.domain.order.entity.OrderStatus;
