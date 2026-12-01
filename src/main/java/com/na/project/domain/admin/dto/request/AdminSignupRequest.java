@@ -1,5 +1,7 @@
 package com.na.project.domain.admin.dto.request;
 
+import static com.na.project.domain.admin.dto.request.AdminValidationConst.*;
+
 import com.na.project.domain.admin.entity.AdminRole;
 
 import jakarta.validation.constraints.Email;
@@ -9,8 +11,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record AdminSignupRequest(
-	@NotBlank(message = "이름이 입력되지 않았습니다.")
-	@Size(max = 20, message = "이름을 20자 이내로 입력하세요.")
+	@NotBlank(message = NAME_INVALID_MSG)
+	@Size(max = NAME_MAX_LENGTH, message = NAME_SIZE_MSG)
 	String name,
 
 	@NotBlank(message = "이메일이 입력되지 않았습니다.")
@@ -25,10 +27,10 @@ public record AdminSignupRequest(
 	)
 	String password,
 
-	@NotBlank(message = "휴대폰 번호가 입력되지 않았습니다.")
+	@NotBlank(message = PHONE_INVALID_MSG)
 	@Pattern(
-		regexp = "010\\d{8}",
-		message = "휴대폰 번호 형식이 유효하지 않습니다."
+		regexp = PHONE_REGEXP,
+		message = PHONE_FORMAT_MSG
 	)
 	String phoneNumber,
 
