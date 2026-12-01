@@ -27,6 +27,7 @@ import com.na.project.domain.payment.port.PaymentGateway;
 import com.na.project.domain.payment.port.PaymentGatewayResponse;
 import com.na.project.global.exception.CustomException;
 import com.na.project.global.exception.ErrorCode;
+import org.springframework.web.client.ResourceAccessException;
 
 /**
  * PaymentFacade 단위 테스트.
@@ -156,5 +157,21 @@ class PaymentFacadeTest {
                 .isEqualTo(ErrorCode.FORBIDDEN_PAYMENT);
 
         verify(paymentGateway, never()).getPayment(anyString());
+    }
+
+    @Test
+    @DisplayName("PortOne 조회 타임아웃 → PG_COMMUNICATION_ERROR, 상태 변경 없음(재시도 가능)")
+    void confirmPayment_pgTimeout_keepInProgress() {
+        given(paymentService.findByPortonePaymentId(portonePaymentId)).willReturn(payment);
+        given(paymentGateway.getPayment(portonePaymentId))
+                .willThrow(new ResourceAccessException("Read timed out"));
+
+        assertThatThrownBy(() -> paymentFacade.confirmPayment(portonePaymentId))
+                .isInstanceOf(CustomException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.PG_COMMUNICATION_ERROR);
+
+        verify(paymentCommandService, never()).fail(any(), any());
+        verify(paymentCommandService, never()).approve(any(), any());
     }
 }

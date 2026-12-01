@@ -17,6 +17,7 @@ import com.na.project.global.exception.ErrorCode;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.client.RestClientException;
 
 @Slf4j
 @Service
@@ -65,7 +66,14 @@ public class PaymentFacade {
         }
 
         // 2. PortOne에 직접 조회 (트랜잭션 밖). 클라이언트·웹훅 본문은 믿지 않음
-        PaymentGatewayResponse pg = paymentGateway.getPayment(portonePaymentId);
+        PaymentGatewayResponse pg;
+        try {
+            pg = paymentGateway.getPayment(portonePaymentId);
+        } catch (RestClientException e) {
+            // 타임아웃·통신 오류는 "실패"가 아니라 "모름" → 상태를 바꾸지 않고 재시도 가능하게 둔다
+            log.warn("PortOne 결제 조회 실패, IN_PROGRESS 유지: portonePaymentId={}", portonePaymentId, e);
+            throw new CustomException(ErrorCode.PG_COMMUNICATION_ERROR);
+        }
 
         // 3. PG 결제 자체가 실패 (예: 잔액부족)
         if (!PG_STATUS_PAID.equals(pg.status())) {
