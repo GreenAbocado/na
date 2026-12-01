@@ -20,10 +20,10 @@ public record AdminSignupRequest(
 	@Size(max = 50, message = "이메일을 50자 이내로 입력하세요.")
 	String email,
 
-	@NotBlank(message = "비밀번호가 입력되지 않았습니다.")
+	@NotBlank(message = PASSWORD_INVALID_MSG)
 	@Pattern(
-		regexp = "^(?=.*[A-Za-z])(?=.*\\d)(?=.*[@$!%*#?&])[A-Za-z\\d@$!%*#?&]{8,16}$",
-		message = "비밀번호는 영문, 숫자, 특수문자(@$!%*#?&)를 포함한 8-16자여야 합니다."
+		regexp = PASSWORD_REGEXP,
+		message = PASSWORD_FORMAT_MSG
 	)
 	String password,
 

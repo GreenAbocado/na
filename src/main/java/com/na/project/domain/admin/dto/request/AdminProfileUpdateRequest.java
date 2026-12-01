@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-public record AdminUpdateRequest(
+public record AdminProfileUpdateRequest(
 
 	@NotBlank(message = NAME_INVALID_MSG)
 	@Size(max = NAME_MAX_LENGTH, message = NAME_SIZE_MSG)
@@ -19,7 +19,7 @@ public record AdminUpdateRequest(
 	)
 	String phoneNumber
 ) {
-	public AdminUpdateRequest {
+	public AdminProfileUpdateRequest {
 		name = (name == null) ? null : name.trim();
 		phoneNumber = (phoneNumber == null) ? null : phoneNumber.trim().replace("-", "");
 	}
