@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.na.project.domain.member.entity.Member;
-import com.na.project.global.entity.BaseEntity;
+import com.na.project.global.entity.SoftDeleteBaseEntity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "orders")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Order extends BaseEntity {
+public class Order extends SoftDeleteBaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
