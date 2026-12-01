@@ -95,7 +95,7 @@ public class ProductService {
 	public void delete(Long id) {
 		Product product = productRepository.findById(id)
 			.orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
-		if (product.isDeleted()) {
+		if (product.getDeletedAt() != null) {
 			return;
 		}
 		product.delete();

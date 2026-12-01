@@ -3,6 +3,7 @@ package com.na.project.domain.product.entity;
 import java.time.LocalDateTime;
 
 import com.na.project.global.entity.BaseEntity;
+import com.na.project.global.entity.SoftDeleteBaseEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 @Table(name = "products")
 @Getter
 @NoArgsConstructor
-public class Product extends  BaseEntity{
+public class Product extends SoftDeleteBaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -38,9 +39,6 @@ public class Product extends  BaseEntity{
 
 	@Column(columnDefinition = "TEXT")
 	private String description;
-
-	@Column
-	private LocalDateTime deletedAt;
 
 	/**
 	 * 상품의 기본 속성(이름, 가격, 재고, 설명)을 검증 후 설정합니다.
@@ -75,21 +73,5 @@ public class Product extends  BaseEntity{
 	 */
 	public void update(String name, int price, int stock, String description) {
 		configureProduct(name, price, stock, description);
-	}
-
-	/**
-	 * 상품이 삭제 처리되었는지 확인합니다.
-	 *
-	 * @return 삭제 일시가 존재하면 true, 아니면 false
-	 */
-	public boolean isDeleted() {
-		return this.deletedAt != null;
-	}
-
-	/**
-	 * 상품의 삭제 일시를 기록합니다.
-	 */
-	public void delete() {
-		this.deletedAt = LocalDateTime.now();
 	}
 }
