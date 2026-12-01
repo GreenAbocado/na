@@ -22,7 +22,7 @@ import lombok.RequiredArgsConstructor;
 @Table(name = "products")
 @Getter
 @NoArgsConstructor
-public class Product extends BaseEntity {
+public class Product extends  {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -38,9 +38,6 @@ public class Product extends BaseEntity {
 
 	@Column(columnDefinition = "TEXT")
 	private String description;
-
-	@Column
-	private LocalDateTime deletedAt;
 
 	/**
 	 * 상품의 기본 속성(이름, 가격, 재고, 설명)을 검증 후 설정합니다.
