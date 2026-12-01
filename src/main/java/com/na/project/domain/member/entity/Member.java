@@ -45,4 +45,8 @@ public class Member extends SoftDeleteBaseEntity {
 		this.name = name;
 		this.phoneNumber = phoneNumber;
 	}
+	
+	public void changePassword(String encodedPassword) {
+		this.password = encodedPassword;
+	}
 }
