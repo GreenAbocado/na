@@ -1,0 +1,107 @@
+package com.na.project.domain.payment.service;
+
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+
+import com.na.project.domain.payment.dto.PaymentConfirmRequest;
+import com.na.project.domain.payment.dto.PaymentConfirmResponse;
+import com.na.project.domain.payment.entity.Payment;
+import com.na.project.domain.payment.entity.PaymentStatus;
+import com.na.project.domain.payment.port.OrderPaymentInfo;
+import com.na.project.domain.payment.port.OrderPaymentPort;
+import com.na.project.domain.payment.port.PaymentGateway;
+import com.na.project.domain.payment.port.PaymentGatewayResponse;
+import com.na.project.global.exception.CustomException;
+import com.na.project.global.exception.ErrorCode;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PaymentFacade {
+
+    private static final String PG_STATUS_PAID = "PAID";
+
+    private final PaymentService paymentService;
+    private final PaymentCommandService paymentCommandService;
+    private final PaymentGateway paymentGateway;
+    private final OrderPaymentPort orderPaymentPort;
+
+    /**
+     * Confirm API용: 본인 확인 후 공통 확정 로직 호출
+     */
+    public PaymentConfirmResponse confirm(Long memberId, PaymentConfirmRequest request) {
+        Payment payment = paymentService.findByPortonePaymentId(request.portonePaymentId());
+
+        // 요청한 주문과 결제가 같은 짝인지 확인
+        if (!payment.getOrderId().equals(request.orderId())) {
+            throw new CustomException(ErrorCode.PAYMENT_NOT_FOUND);
+        }
+
+        // 본인 주문인지 확인
+        OrderPaymentInfo order = orderPaymentPort.getPaymentInfo(payment.getOrderId());
+        if (!order.memberId().equals(memberId)) {
+            throw new CustomException(ErrorCode.FORBIDDEN_PAYMENT);
+        }
+
+        return confirmPayment(request.portonePaymentId());
+    }
+
+    /**
+     * 공통 확정 로직. Confirm API와 웹훅(명현 님)이 함께 사용한다.
+     * 이미 처리된 결제면 INVALID_PAYMENT_STATUS를 던지므로, 웹훅에서는 이 예외를 무시하면 된다.
+     */
+    public PaymentConfirmResponse confirmPayment(String portonePaymentId) {
+        Payment payment = paymentService.findByPortonePaymentId(portonePaymentId);
+        Long paymentId = payment.getId();
+        Long orderId = payment.getOrderId();
+
+        // 1. 이미 처리된 결제면 PG 조회 자체를 하지 않음
+        if (payment.getStatus() != PaymentStatus.IN_PROGRESS) {
+            throw new CustomException(ErrorCode.INVALID_PAYMENT_STATUS);
+        }
+
+        // 2. PortOne에 직접 조회 (트랜잭션 밖). 클라이언트·웹훅 본문은 믿지 않음
+        PaymentGatewayResponse pg = paymentGateway.getPayment(portonePaymentId);
+
+        // 3. PG 결제 자체가 실패 (예: 잔액부족)
+        if (!PG_STATUS_PAID.equals(pg.status())) {
+            paymentCommandService.fail(paymentId, orderId);
+            throw new CustomException(ErrorCode.PAYMENT_NOT_PAID);
+        }
+
+        // 4. 금액 불일치: 돈은 빠졌으므로 PG 취소 후 FAILED
+        if (pg.totalAmount() != payment.getTotalAmount()) {
+            log.error("결제 금액 불일치: portonePaymentId={}, db={}, pg={}",
+                    portonePaymentId, payment.getTotalAmount(), pg.totalAmount());
+            paymentGateway.cancelPayment(portonePaymentId, "결제 금액 불일치", UUID.randomUUID().toString());
+            paymentCommandService.fail(paymentId, orderId);
+            throw new CustomException(ErrorCode.AMOUNT_MISMATCH);
+        }
+
+        // 5. 확정 (조건부 업데이트). 동시에 온 요청 중 늦은 쪽은 INVALID_PAYMENT_STATUS
+        try {
+            paymentCommandService.approve(paymentId, orderId);
+        } catch (CustomException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            // 6. PG 결제는 됐는데 서버 처리 실패 → 보상 취소 (의사결정 4번)
+            log.error("결제 확정 중 서버 처리 실패, PG 결제 취소 시도: portonePaymentId={}", portonePaymentId, e);
+            paymentGateway.cancelPayment(portonePaymentId, "서버 처리 실패로 인한 자동 취소", UUID.randomUUID().toString());
+            paymentCommandService.fail(paymentId, orderId);
+            throw e;
+        }
+
+        Payment confirmed = paymentService.findByPortonePaymentId(portonePaymentId);
+        return new PaymentConfirmResponse(
+                confirmed.getPortonePaymentId(),
+                confirmed.getOrderId(),
+                confirmed.getTotalAmount(),
+                confirmed.getStatus().name(),
+                confirmed.getPaidAt()
+        );
+    }
+}
