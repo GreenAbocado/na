@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 import com.na.project.global.entity.BaseEntity;
 import com.na.project.global.entity.SoftDeleteBaseEntity;
+import com.na.project.global.exception.CustomException;
+import com.na.project.global.exception.ErrorCode;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -73,5 +75,16 @@ public class Product extends SoftDeleteBaseEntity {
 	 */
 	public void update(String name, int price, int stock, String description) {
 		configureProduct(name, price, stock, description);
+	}
+
+	// 재고 줄이는 메서드
+	public void deductStock(int quantity) {
+		if (quantity <= 0) {
+			throw new CustomException(ErrorCode.INVALID_QUANTITY);
+		}
+		if (quantity > this.stock) {
+			throw new CustomException(ErrorCode.INSUFFICIENT_STOCK);
+		}
+		this.stock -= quantity;
 	}
 }
