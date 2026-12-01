@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
  */
 @Getter
 @NoArgsConstructor
-@RequiredArgsConstructor
 public class ProductCreateRequest {
 
 	@NotBlank(message = "상품명은 필수입니다.")
