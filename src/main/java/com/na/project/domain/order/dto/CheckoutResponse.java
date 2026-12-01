@@ -1,20 +1,19 @@
 package com.na.project.domain.order.dto;
 
+import java.util.List;
+
 import com.na.project.domain.order.entity.Order;
 import com.na.project.domain.order.entity.OrderStatus;
 
 public record CheckoutResponse(
-	Long orderId,
-	String orderName,
-	int totalAmount,
-	OrderStatus status
+	List<CheckoutItemResponse> items,
+	int totalPrice
 ) {
-	public static CheckoutResponse from(Order order) {
-		return new CheckoutResponse(
-			order.getId(),
-			order.getOrderName(),
-			order.calculateTotalPrice(),
-			order.getStatus()
-		);
-	}
+	public record CheckoutItemResponse(
+		Long productId,
+		String productName,
+		int price,
+		int quantity,
+		int subtotal
+	) {}
 }
