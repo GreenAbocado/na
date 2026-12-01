@@ -26,7 +26,7 @@ import lombok.NoArgsConstructor;
  *	SUPER 간에 상태/역할 변경 불가
  * 	마지막 SUPER 관리자는 상태/역할 변경, 탈퇴 불가
  *
- * 	탈퇴 시 개인정보 보호 및 재가입을 위해 email, phone_number 필드를 d_{id}로 변경
+ * 	탈퇴 시 개인정보 보호 및 재가입을 위해 email, phone_number, password 필드를 d_{id}로 변경
  * */
 
 @Entity
@@ -80,5 +80,19 @@ public class Admin extends SoftDeleteBaseEntity {
 
 	public void changePassword(String password) {
 		this.password = password;
+	}
+
+	public boolean isSuper() {
+		return this.role == AdminRole.SUPER;
+	}
+
+	@Override
+	public void delete() {
+		super.delete();
+
+		String deleted = "d_" + this.id;
+		this.email = deleted;
+		this.phoneNumber = deleted;
+		this.password = deleted;
 	}
 }

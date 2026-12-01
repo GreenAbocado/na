@@ -33,4 +33,6 @@ public interface AdminRepository extends JpaRepository<Admin, Long> {
 		""")
 	Page<AdminSummaryResponse> findAllInPage(Pageable pageable, @Param("keyword") String keyword,
 		@Param("role") AdminRole role, @Param("status") AdminStatus status);
+
+	int countByRoleAndStatusAndDeletedAtIsNull(AdminRole role, AdminStatus status);
 }
