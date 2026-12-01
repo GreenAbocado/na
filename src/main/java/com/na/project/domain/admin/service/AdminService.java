@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.na.project.domain.admin.dto.request.AdminSearchRequest;
 import com.na.project.domain.admin.dto.request.AdminSignupRequest;
+import com.na.project.domain.admin.dto.request.AdminUpdateRequest;
 import com.na.project.domain.admin.dto.response.AdminDetailResponse;
 import com.na.project.domain.admin.dto.response.AdminMeResponse;
 import com.na.project.domain.admin.dto.response.AdminSummaryResponse;
@@ -61,8 +62,18 @@ public class AdminService {
 		return AdminDetailResponse.from(findById(adminId));
 	}
 
+	@Transactional
+	public AdminMeResponse updateProfile(Long adminId, AdminUpdateRequest request) {
+		if (adminRepository.existsByPhoneNumber(request.phoneNumber())) {
+			throw new CustomException(ErrorCode.DUPLICATED_PHONE_NUMBER);
+		}
+		Admin admin = findById(adminId);
+		admin.updateProfile(request.name(), request.phoneNumber());
+		return AdminMeResponse.from(admin);
+	}
+
 	private Admin findById(Long adminId) {
 		return adminRepository.findById(adminId)
-			.orElseThrow(()-> new CustomException(ErrorCode.ADMIN_NOT_FOUND));
+			.orElseThrow(() -> new CustomException(ErrorCode.ADMIN_NOT_FOUND));
 	}
 }
