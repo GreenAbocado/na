@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.na.project.domain.product.dto.request.ProductCreateRequest;
-import com.na.project.domain.product.dto.response.ProductResponse;
-import com.na.project.domain.product.dto.request.ProductUpdateRequest;
+import com.na.project.domain.product.dto.ProductCreateRequest;
+import com.na.project.domain.product.dto.ProductResponse;
+import com.na.project.domain.product.dto.ProductUpdateRequest;
 import com.na.project.domain.product.service.ProductService;
 
 import jakarta.validation.Valid;
