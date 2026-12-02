@@ -4,8 +4,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.na.project.domain.admin.Admin;
-import com.na.project.domain.admin.AdminRepository;
+import com.na.project.domain.admin.entity.Admin;
+import com.na.project.domain.admin.repository.AdminRepository;
 import com.na.project.domain.auth.dto.AuthLoginRequest;
 import com.na.project.domain.auth.dto.AuthLoginResponse;
 import com.na.project.global.exception.CustomException;

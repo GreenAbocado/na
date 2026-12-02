@@ -3,6 +3,8 @@ package com.na.project.global.security.jwt;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import com.na.project.global.security.SecurityConst;
+
 import io.jsonwebtoken.Claims;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -19,7 +21,7 @@ public class JwtPayloadDto {
 	public static JwtPayloadDto from(Claims claims) {
 		return new JwtPayloadDto(
 			Long.parseLong(claims.getSubject()),
-			new SimpleGrantedAuthority("ROLE_" + claims.get(JwtConst.ROLE_CLAIM_NAME))
+			new SimpleGrantedAuthority(SecurityConst.ROLE_PREFIX + claims.get(JwtConst.ROLE_CLAIM_NAME))
 		);
 	}
 }
