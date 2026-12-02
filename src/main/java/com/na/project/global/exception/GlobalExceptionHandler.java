@@ -2,6 +2,7 @@ package com.na.project.global.exception;
 
 import static com.na.project.global.exception.ErrorCode.*;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -77,6 +78,15 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(AccessDeniedException.class)
 	public void handleAccessDeniedException(AccessDeniedException e) {
 		throw e;
+	}
+
+	// DB 무결성 위반
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(HttpServletRequest request,
+		DataIntegrityViolationException e) {
+		log.error("[{} {}] {}", request.getMethod(), request.getRequestURI(), DB_INTEGRITY_VIOLATED.getCode(), e);
+		return ResponseEntity.status(DB_INTEGRITY_VIOLATED.getStatus())
+			.body(ErrorResponse.of(DB_INTEGRITY_VIOLATED));
 	}
 
 	// 서버 내부 오류 (잡지 못한 클라 오류도 포함)

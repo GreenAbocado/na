@@ -20,6 +20,7 @@ public enum ErrorCode {
 	REQUEST_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "G006", "인증되지 않은 사용자입니다."),
 	REQUEST_FORBIDDEN(HttpStatus.FORBIDDEN, "G007", "권한이 없는 사용자입니다."),
 	REQUEST_JWT_EXPIRED(HttpStatus.UNAUTHORIZED, "G008", "토큰이 만료되었습니다."),
+	DB_INTEGRITY_VIOLATED(HttpStatus.CONFLICT, "G009", "중복되었거나 처리될 수 없는 데이터입니다."),
 
 	SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "G500", "서버 내부 오류입니다."),
 
@@ -32,7 +33,13 @@ public enum ErrorCode {
 	// 회원
 	MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "M003", "회원을 찾을 수 없습니다."),
 	// 관리자
-	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A001", "관리자가 활성 상태가 아닙니다."),
+	REQUEST_ADMIN_JWT_CHANGED(HttpStatus.UNAUTHORIZED, "A001", "관리자의 정보가 변경되었습니다. 다시 로그인 해주세요."),
+	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A002", "관리자가 활성 상태가 아닙니다."),
+	ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "A003", "관리자를 찾을 수 없습니다."),
+	LAST_SUPER_ADMIN(HttpStatus.CONFLICT, "A004", "마지막 슈퍼 관리자이므로 탈퇴할 수 없습니다."),
+	INVALID_SIGNUP_ROLE(HttpStatus.BAD_REQUEST, "A005", "슈퍼 관리자로 가입할 수 없습니다."),
+	SUPER_CHANGE_REJECTED(HttpStatus.BAD_REQUEST, "A006", "슈퍼 관리자를 변경할 수 없습니다."),
+	ADMIN_STATUS_CHANGE_REJECTED(HttpStatus.BAD_REQUEST, "A007", "변경할 수 없는 관리자 상태입니다."),
 
 	// 상품
 
