@@ -28,8 +28,8 @@ public class RefundCommandService {
 			.orElseThrow(() -> new CustomException(ErrorCode.PAYMENT_NOT_FOUND));
 
 		// 1. 결제 상태 PAID → REFUNDED (아니면 INVALID_PAYMENT_STATUS)
-		// TODO(명현 님 확인 필요): 웹훅이 먼저 REFUNDED로 변경한 경우 여기서 INVALID_PAYMENT_STATUS가 발생합니다.
-		//  (PG 환불은 정상 처리되었는데 응답만 오류가 되는 상황)
+		// 웹훅은 결제를 REFUNDED로 바꾸지 않음(A안, 12/2 김명현 님과 결정)
+		// → 이 메서드가 결제를 REFUNDED로 바꾸는 유일한 경로
 		payment.markAsRefunded();
 
 		// 2. 환불 이력 저장 (payment_id unique라 중복 환불은 DB에서도 막힘)

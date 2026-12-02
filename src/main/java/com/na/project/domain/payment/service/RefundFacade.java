@@ -72,9 +72,7 @@ public class RefundFacade {
 		}
 
 		// 5. PG 취소 성공 → DB 반영 (결제 상태, 환불 이력, 주문 취소·재고 복구)
-		// TODO(명현 님 확인 필요): PG 취소 후 PortOne이 취소 웹훅을 보낼 수 있습니다.
-		//  웹훅이 결제 상태를 바꾸지 않고 IGNORED로만 기록한다면(A안) 이 흐름이 REFUNDED로 바꾸는 유일한 경로입니다.
-		//  웹훅에서도 REFUNDED로 바꾸신다면(B안) completeRefund에서 이미 환불된 결제를 처리하도록 수정이 필요합니다.
+		// 취소 웹훅(Transaction.Cancelled)은 기록만 하고 결제 상태를 바꾸지 않음(A안, 12/2 결정)
 		Refund refund;
 		try {
 			refund = refundCommandService.completeRefund(payment.getId(), request.cancelReason());
