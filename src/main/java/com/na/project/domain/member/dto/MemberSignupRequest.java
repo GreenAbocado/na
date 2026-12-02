@@ -26,13 +26,13 @@ public record MemberSignupRequest(
 	@NotBlank(message = "전화번호를 입력하세요")
 	@Size(max = 20, message = "전화번호는 20자 이내여야 합니다")
 	@Pattern(
-		regexp = "^01[016789]-\\d{3,4}-\\d{4}$",
-		message = "전화번호는 010-1234-5678 형식이어야 합니다"
+		regexp = "^010\\d{8}$",
+		message = "전화번호는 01012345678 형식이어야 합니다"
 	)
 	String phoneNumber
 ) {
-	// 로그인(AuthLoginRequest)과 동일하게 이메일 앞뒤 공백 제거
 	public MemberSignupRequest {
 		email = (email == null) ? null : email.trim();
+		phoneNumber = (phoneNumber == null) ? null : phoneNumber.trim().replace("-", "");
 	}
 }
