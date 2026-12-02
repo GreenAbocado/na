@@ -52,6 +52,7 @@ public enum ErrorCode {
 	// 주문
 	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "O001", "주문을 찾을 수 없습니다."),
 	ORDER_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "O002", "주문 항목을 찾을 수 없습니다."),
+	INVALID_ORDER_STATUS(HttpStatus.BAD_REQUEST, "O003", "현재 주문 상태에서는 상태를 변경할 수 없습니다."),
 	// 결제
 	// Payment
 	PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "P001", "존재하지 않는 결제입니다."),
