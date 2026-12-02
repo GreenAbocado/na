@@ -55,11 +55,11 @@ public class Admin extends SoftDeleteBaseEntity {
 	private String phoneNumber;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 15)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private AdminRole role;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 15)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private AdminStatus status;
 
 	@Builder
