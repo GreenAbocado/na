@@ -38,6 +38,8 @@ jobs:
           cache: gradle # 깃헙 캐시에서 의존성 라이브러리 가져옴 (빌드 속도 향상)
 
       - name: Test
+        env:
+          PORTONE_WEBHOOK_SECRET: ${{ secrets.PORTONE_WEBHOOK_SECRET }}
         run: ./gradlew test
 
       - name: Build
