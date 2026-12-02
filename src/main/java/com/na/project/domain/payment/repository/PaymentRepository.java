@@ -16,14 +16,12 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
 	// 주문 단건 조회
 	@Query("SELECT p.portonePaymentId FROM Payment p WHERE p.orderId = :orderId")
-	Optional<Long> findIdByOrderId(@Param("orderId") Long orderId);
+	Optional<String> findIdByOrderId(@Param("orderId") Long orderId);
 
-	// 주문 목록 조회
-	@Query("SELECT p.portonePaymentId, p.id FROM Payment p WHERE p.orderId IN :orderIds")
-	List<Object[]> findIdsByOrderIds(@Param("orderIds") List<Long> orderIds);
 	// 웹훅(명현 님)과 Confirm 모두 이걸로 결제를 찾음
     Optional<Payment> findByPortonePaymentId(String portonePaymentId);
 
+	List<Payment> findAllByOrderIdIn(@Param("orderIds") List<Long> orderIds);
     /**
      * 조건부 업데이트: 현재 상태가 IN_PROGRESS인 경우에만 PAID로 변경.
      * Confirm과 웹훅이 동시에 와도 먼저 실행된 쪽만 1을 반환하고, 늦은 쪽은 0을 반환한다.

@@ -52,21 +52,22 @@ public class PaymentService {
 
     // 여러 주문 ID -> {orderId: paymentId} 맵 조회
     @Transactional(readOnly = true)
-    public Map<Long, Long> findPaymentIdMapByOrderIds(List<Long> orderIds) {
+    public Map<Long, String> findPaymentIdMapByOrderIds(List<Long> orderIds) {
         if (orderIds == null || orderIds.isEmpty()) {
             return Map.of();
         }
-        return paymentRepository.findIdsByOrderIds(orderIds).stream()
+        return paymentRepository.findAllByOrderIdIn(orderIds).stream()
+            .filter(payment -> payment.getPortonePaymentId() != null)
             .collect(Collectors.toMap(
-                row -> (Long) row[0],
-                row -> (Long) row[1],
+                Payment::getOrderId,
+                Payment::getPortonePaymentId,
                 (existing, replacement) -> replacement
             ));
     }
 
     // 단건 주문 ID -> Optional<Long> (paymentId) 조회
     @Transactional(readOnly = true)
-    public Optional<Long> findPaymentIdByOrderId(Long orderId) {
+    public Optional<String> findPaymentIdByOrderId(Long orderId) {
         return paymentRepository.findIdByOrderId(orderId);
     }
 }
