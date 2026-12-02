@@ -1,4 +1,4 @@
-package com.na.project.domain.product.dto.response;
+package com.na.project.domain.product.dto;
 
 
 import lombok.Getter;

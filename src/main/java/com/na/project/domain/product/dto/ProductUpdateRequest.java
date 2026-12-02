@@ -1,18 +1,17 @@
-package com.na.project.domain.product.dto.request;
+package com.na.project.domain.product.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 
 /**
- * 상품 등록 요청 DTO입니다.
+ * 상품 수정 요청 DTO입니다.
  */
 @Getter
 @NoArgsConstructor
-public class ProductCreateRequest {
+public class ProductUpdateRequest {
 
 	@NotBlank(message = "상품명은 필수입니다.")
 	@Size(max = 200, message = "상품명은 200자 이내여야 합니다.")

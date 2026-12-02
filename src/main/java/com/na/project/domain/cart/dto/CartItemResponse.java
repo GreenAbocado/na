@@ -1,4 +1,4 @@
-package com.na.project.domain.cart.dto.Response;
+package com.na.project.domain.cart.dto;
 
 
 public record CartItemResponse(

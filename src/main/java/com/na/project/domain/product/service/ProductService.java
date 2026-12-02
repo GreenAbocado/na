@@ -5,9 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.na.project.domain.product.dto.request.ProductCreateRequest;
-import com.na.project.domain.product.dto.response.ProductResponse;
-import com.na.project.domain.product.dto.request.ProductUpdateRequest;
+import com.na.project.domain.product.dto.ProductCreateRequest;
+import com.na.project.domain.product.dto.ProductResponse;
+import com.na.project.domain.product.dto.ProductUpdateRequest;
 import com.na.project.domain.product.entity.Product;
 import com.na.project.domain.product.repository.ProductRepository;
 
