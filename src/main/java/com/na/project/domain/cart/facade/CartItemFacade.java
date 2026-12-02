@@ -3,7 +3,7 @@ package com.na.project.domain.cart.facade;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.na.project.domain.cart.dto.Request.AddCartItemRequest;
+import com.na.project.domain.cart.dto.CartItemAddRequest;
 import com.na.project.domain.cart.entity.CartItem;
 import com.na.project.domain.cart.service.CartItemService;
 import com.na.project.domain.member.entity.Member;
@@ -22,7 +22,7 @@ public class CartItemFacade {
 	private final ProductService productService;
 
 	@Transactional
-	public Long addItem(Long memberId, AddCartItemRequest request) {
+	public Long addItem(Long memberId, CartItemAddRequest request) {
 		Member member = memberService.findById(memberId);
 		Product product = productService.findProductEntity(request.productId());
 		CartItem cartItem = new CartItem(member, product, request.quantity());
