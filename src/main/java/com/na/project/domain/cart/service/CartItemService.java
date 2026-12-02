@@ -10,10 +10,12 @@ import com.na.project.domain.cart.dto.Response.CartItemResponse;
 import com.na.project.domain.cart.entity.CartItem;
 import com.na.project.domain.cart.repository.CartItemRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@Slf4j
 public class CartItemService {
 
 	private final CartItemRepository cartItemRepository;
@@ -51,6 +53,22 @@ public class CartItemService {
 		int deleted = cartItemRepository.deleteByIdAndMember_Id(itemId, memberId);
 		if (deleted == 0) {
 			throw new CustomException(ErrorCode.CART_ITEM_NOT_FOUND);
+		}
+	}
+
+	public List<CartItem> findCartEntities(Long memberId) {
+		return cartItemRepository.findByMemberId(memberId);
+	}
+
+	public List<CartItem> findCartEntitiesByIds(Long memberId, List<Long> cartItemIds) {
+		return cartItemRepository.findByIdInAndMember_IdWithProduct(cartItemIds, memberId);
+	}
+
+	public void clearCartItems(List<Long> orderedItemIds, Long memberId) {
+		int deleted = cartItemRepository.deleteAllByIdInAndMemberId(orderedItemIds, memberId);
+		if (deleted != orderedItemIds.size()) {
+			log.warn("장바구니 삭제 불일치: expected={}, actual={}, memberId={}",
+				orderedItemIds.size(), deleted, memberId);
 		}
 	}
 
