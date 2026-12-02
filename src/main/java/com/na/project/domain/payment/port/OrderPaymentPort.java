@@ -15,6 +15,6 @@ public interface OrderPaymentPort {
     // 결제 실패·보상 취소 시: 주문 취소 + 재고 복구
     void cancelByPaymentFailure(Long orderId);
 
-    // 환불 시: 주문 취소 + 재고 복구 (성제 님 파트)
+    // 환불 시: 주문 취소 + 재고 복구
     void cancelByRefund(Long orderId);
 }

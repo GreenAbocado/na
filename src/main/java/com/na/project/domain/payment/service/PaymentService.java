@@ -26,13 +26,13 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final OrderPaymentPort orderPaymentPort;
 
-    // 체크아웃(재원 님 OrderService)에서 호출 → 응답에 portonePaymentId, totalAmount 포함
+    // 주문 생성(체크아웃) 시 호출 → 응답에 portonePaymentId, totalAmount 포함
     @Transactional
     public Payment createPayment(Long orderId, int totalAmount) {
         return paymentRepository.save(Payment.create(orderId, totalAmount));
     }
 
-    // 웹훅(명현 님)에서도 사용
+    // 웹훅에서도 사용
     public Payment findByPortonePaymentId(String portonePaymentId) {
         return paymentRepository.findByPortonePaymentId(portonePaymentId)
                 .orElseThrow(() -> new CustomException(ErrorCode.PAYMENT_NOT_FOUND));

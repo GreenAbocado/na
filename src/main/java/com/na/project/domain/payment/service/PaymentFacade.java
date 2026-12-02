@@ -52,7 +52,7 @@ public class PaymentFacade {
     }
 
     /**
-     * 공통 확정 로직. Confirm API와 웹훅(명현 님)이 함께 사용한다.
+     * 공통 확정 로직. Confirm API와 웹훅이 함께 사용한다.
      * 이미 처리된 결제면 INVALID_PAYMENT_STATUS를 던지므로, 웹훅에서는 이 예외를 무시하면 된다.
      */
     public PaymentConfirmResponse confirmPayment(String portonePaymentId) {
