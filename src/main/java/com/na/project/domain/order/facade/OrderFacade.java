@@ -96,7 +96,7 @@ public class OrderFacade {
 		return new OrderCheckoutResponse(
 			order.getId(),
 			payment.getPortonePaymentId(),
-			totalPrice,
+			payment.getTotalAmount(),
 			order.getOrderName(),
 			order.getStatus().name()
 		);
