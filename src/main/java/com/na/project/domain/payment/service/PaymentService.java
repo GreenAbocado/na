@@ -1,12 +1,10 @@
 package com.na.project.domain.payment.service;
 
 import java.util.List;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.na.project.domain.order.entity.Order;
 import com.na.project.domain.payment.dto.PaymentResponse;
 import com.na.project.domain.payment.port.OrderPaymentInfo;
 import com.na.project.domain.payment.port.OrderPaymentPort;
