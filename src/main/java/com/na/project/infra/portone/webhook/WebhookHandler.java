@@ -4,11 +4,13 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
+import com.na.project.domain.payment.entity.Payment;
 import com.na.project.domain.payment.entity.PaymentStatus;
 import com.na.project.domain.payment.port.PaymentGateway;
 import com.na.project.domain.payment.port.PaymentGatewayResponse;
+import com.na.project.domain.payment.service.PaymentCommandService;
+import com.na.project.domain.payment.service.PaymentService;
 
-import io.portone.sdk.server.payment.Payment;
 import io.portone.sdk.server.webhook.Webhook;
 import io.portone.sdk.server.webhook.WebhookTransactionCancelledCancelled;
 import io.portone.sdk.server.webhook.WebhookTransactionPaid;
@@ -51,12 +53,12 @@ public class WebhookHandler {
 			return;
 		}
 		Payment payment = paymentService.findByPortonePaymentId(portonePaymentId);
-		if (pg.totalAmount() != payment.getAmount()) {
-			webhookEventService.markFailed(eventId, "금액 불일치: db=" + payment.getAmount() + ", pg=" + pg.totalAmount());
+		if (pg.totalAmount() != payment.getTotalAmount()) {
+			webhookEventService.markFailed(eventId, "금액 불일치: db=" + payment.getTotalAmount() + ", pg=" + pg.totalAmount());
 			return;
 		}
 		if (payment.getStatus() == PaymentStatus.IN_PROGRESS) {
-			paymentCommandService.approvePaymentAndOrder(payment.getOrder().getId());
+			paymentCommandService.approve(payment.getId(), payment.getOrderId());
 		}
 		webhookEventService.markProcessed(eventId);
 	}
@@ -71,7 +73,7 @@ public class WebhookHandler {
 		Payment payment = paymentService.findByPortonePaymentId(portonePaymentId);
 
 		if (payment.getStatus() == PaymentStatus.PAID) {
-			paymentCommandService.cancelPaymentAndOrder(payment.getId(), "PG사 상태 동기화에 의한 취소");
+			paymentCommandService.fail(payment.getId(), payment.getOrderId());
 		}
 		webhookEventService.markProcessed(eventId);
 	}
