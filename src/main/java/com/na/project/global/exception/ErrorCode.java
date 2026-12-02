@@ -51,7 +51,7 @@ public enum ErrorCode {
 	CART_EMPTY(HttpStatus.BAD_REQUEST,"C003", "장바구니가 비어있습니다."),
 	// 주문
 	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "O001", "주문을 찾을 수 없습니다."),
-
+	ORDER_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "O002", "주문 항목을 찾을 수 없습니다."),
 	// 결제
 	// Payment
 	PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "PAY001", "존재하지 않는 결제입니다."),
