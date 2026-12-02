@@ -15,13 +15,12 @@ import com.na.project.domain.payment.entity.PaymentStatus;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
 	// 주문 단건 조회
-	@Query("SELECT p.id FROM Payment p WHERE p.order.id = :orderId")
+	@Query("SELECT p.id FROM Payment p WHERE p.orderId = :orderId")
 	Optional<Long> findIdByOrderId(@Param("orderId") Long orderId);
 
 	// 주문 목록 조회
-	@Query("SELECT p.order.id, p.id FROM Payment p WHERE p.order.id IN :orderIds")
+	@Query("SELECT p.orderId, p.id FROM Payment p WHERE p.orderId IN :orderIds")
 	List<Object[]> findIdsByOrderIds(@Param("orderIds") List<Long> orderIds);
-
 	// 웹훅(명현 님)과 Confirm 모두 이걸로 결제를 찾음
     Optional<Payment> findByPortonePaymentId(String portonePaymentId);
 
