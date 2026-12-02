@@ -42,7 +42,7 @@ public class Payment extends BaseEntity {
     private int totalAmount;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
     private PaymentStatus status;
 
     @Column(name = "paid_at")
