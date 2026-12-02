@@ -5,7 +5,7 @@ import java.util.List;
 
 public record OrderResponse(
 	Long orderId,
-	Long paymentId,
+	String paymentId,
 	int totalPrice,
 	String status,
 	String orderName,

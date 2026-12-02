@@ -37,13 +37,13 @@ public class OrderService {
 			.orElseThrow(() -> new CustomException(ErrorCode.ORDER_NOT_FOUND));
 	}
 
-	public OrderResponse toResponse(Order order, Long paymentId) {
+	public OrderResponse toResponse(Order order, String portonePaymentId) {
 		List<OrderItemResponse> items = order.getOrderItems().stream()
 			.map(oi -> new OrderItemResponse(oi.getProductName(), oi.getOrderPrice(), oi.getQuantity()))
 			.toList();
 		return new OrderResponse(
 			order.getId(),
-			paymentId,
+			portonePaymentId,
 			order.calculateTotalPrice(),
 			order.getStatus().name(),
 			order.getOrderName(),
