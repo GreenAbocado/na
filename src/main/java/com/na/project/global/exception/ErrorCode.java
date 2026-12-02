@@ -20,6 +20,7 @@ public enum ErrorCode {
 	REQUEST_UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "G006", "인증되지 않은 사용자입니다."),
 	REQUEST_FORBIDDEN(HttpStatus.FORBIDDEN, "G007", "권한이 없는 사용자입니다."),
 	REQUEST_JWT_EXPIRED(HttpStatus.UNAUTHORIZED, "G008", "토큰이 만료되었습니다."),
+	DB_INTEGRITY_VIOLATED(HttpStatus.CONFLICT, "G009", "중복되었거나 처리될 수 없는 데이터입니다."),
 
 	SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "G500", "서버 내부 오류입니다."),
 
@@ -27,16 +28,30 @@ public enum ErrorCode {
 	DUPLICATED_EMAIL(HttpStatus.CONFLICT, "AC001", "이미 사용중인 이메일입니다."),
 	DUPLICATED_PHONE_NUMBER(HttpStatus.CONFLICT, "AC002", "이미 사용중인 전화번호입니다."),
 	LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "AC003", "이메일 또는 비밀번호가 올바르지 않습니다."),
+	PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "AC004", "현재 비밀번호가 일치하지 않습니다."),   // ★ 추가
 
 	// 회원
 	MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "M003", "회원을 찾을 수 없습니다."),
 	// 관리자
-	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A001", "관리자가 활성 상태가 아닙니다."),
+	REQUEST_ADMIN_JWT_CHANGED(HttpStatus.UNAUTHORIZED, "A001", "관리자의 정보가 변경되었습니다. 다시 로그인 해주세요."),
+	ADMIN_NOT_ACTIVE(HttpStatus.FORBIDDEN, "A002", "관리자가 활성 상태가 아닙니다."),
+	ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "A003", "관리자를 찾을 수 없습니다."),
+	LAST_SUPER_ADMIN(HttpStatus.CONFLICT, "A004", "마지막 슈퍼 관리자이므로 탈퇴할 수 없습니다."),
+	INVALID_SIGNUP_ROLE(HttpStatus.BAD_REQUEST, "A005", "슈퍼 관리자로 가입할 수 없습니다."),
+	SUPER_CHANGE_REJECTED(HttpStatus.BAD_REQUEST, "A006", "슈퍼 관리자를 변경할 수 없습니다."),
+	ADMIN_STATUS_CHANGE_REJECTED(HttpStatus.BAD_REQUEST, "A007", "변경할 수 없는 관리자 상태입니다."),
 
 	// 상품
+	INVALID_QUANTITY(HttpStatus.BAD_REQUEST, "P001", "유효하지 않은 수량입니다."),
+	INSUFFICIENT_STOCK(HttpStatus.BAD_REQUEST, "P002", "재고가 부족합니다."),
 
+	//장바구니
+	CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "C001","장바구니 항목을 찾을 수 없습니다."),
+	CART_ITEM_INVALID_QUANTITY(HttpStatus.BAD_REQUEST, "C002","장바구니 수량은 1 이상이어야 합니다."),
+	CART_EMPTY(HttpStatus.BAD_REQUEST,"C003", "장바구니가 비어있습니다."),
 	// 주문
-
+	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "O001", "주문을 찾을 수 없습니다."),
+	ORDER_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "O002", "주문 항목을 찾을 수 없습니다."),
 	// 결제
 	// Payment
 	PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "P001", "존재하지 않는 결제입니다."),

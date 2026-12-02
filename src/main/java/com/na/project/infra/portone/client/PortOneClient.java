@@ -2,6 +2,8 @@ package com.na.project.infra.portone.client;
 
 import com.na.project.domain.payment.port.PaymentGateway;
 import com.na.project.domain.payment.port.PaymentGatewayResponse;
+import com.na.project.global.exception.CustomException;
+import com.na.project.global.exception.ErrorCode;
 import com.na.project.infra.portone.config.PortOneProperties;
 import com.na.project.infra.portone.dto.PortOneCancelRequest;
 import com.na.project.infra.portone.dto.PortOnePaymentResponse;
@@ -31,6 +33,10 @@ public class PortOneClient implements PaymentGateway {
                         .build(paymentId))
                 .retrieve()
                 .body(PortOnePaymentResponse.class);
+
+        if (response == null || response.amount() == null) {
+            throw new CustomException(ErrorCode.PG_COMMUNICATION_ERROR);
+        }
 
         // PortOne 응답 → domain DTO로 변환
         return new PaymentGatewayResponse(
