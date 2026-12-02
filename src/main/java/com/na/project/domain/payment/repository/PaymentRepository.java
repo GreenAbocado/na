@@ -18,7 +18,10 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 	@Query("SELECT p.portonePaymentId FROM Payment p WHERE p.orderId = :orderId")
 	Optional<String> findIdByOrderId(@Param("orderId") Long orderId);
 
-	// 웹훅(명현 님)과 Confirm 모두 이걸로 결제를 찾음
+	// 주문 목록 조회
+	@Query("SELECT p.orderId, p.id FROM Payment p WHERE p.orderId IN :orderIds")
+	List<Object[]> findIdsByOrderIds(@Param("orderIds") List<Long> orderIds);
+	// 웹훅과 Confirm 모두 이걸로 결제를 찾음
     Optional<Payment> findByPortonePaymentId(String portonePaymentId);
 
 	List<Payment> findAllByOrderIdIn(@Param("orderIds") List<Long> orderIds);

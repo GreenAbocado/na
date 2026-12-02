@@ -30,7 +30,7 @@ public class Payment extends BaseEntity {
     private Long id;
 
     // 주문 1건당 결제 1건 (재결제 시 새 주문 생성 정책)
-    // TODO: Order 엔티티 머지 후 @ManyToOne(LAZY) + unique 연관관계로 변경 검토
+    // 주문은 ID로만 참조. 결제는 OrderPaymentPort로만 주문과 통신한다 (Order 엔티티에 직접 의존하지 않음)
     @Column(name = "order_id", nullable = false, unique = true)
     private Long orderId;
 
@@ -38,7 +38,6 @@ public class Payment extends BaseEntity {
     @Column(name = "portone_payment_id", nullable = false, unique = true, length = 70)
     private String portonePaymentId;
 
-    // 주문은 ID로만 참조. 결제는 OrderPaymentPort로만 주문과 통신한다 (Order 엔티티에 직접 의존하지 않음)
     @Column(name = "total_amount", nullable = false)
     private int totalAmount;
 
@@ -54,7 +53,6 @@ public class Payment extends BaseEntity {
         this.totalAmount = totalAmount;
         this.portonePaymentId = "pay_" + UUID.randomUUID();
         this.status = PaymentStatus.IN_PROGRESS;
-        // 나머지(portonePaymentId, totalAmount, status)는 그대로
     }
 
     public static Payment create(Long orderId, int totalAmount) {
@@ -64,7 +62,7 @@ public class Payment extends BaseEntity {
         return new Payment(orderId, totalAmount);
     }
 
-    // 환불(성제 님)에서 사용: PAID → REFUNDED
+    // 환불 시 사용: PAID → REFUNDED
     public void markAsRefunded() {
         if (!status.canTransitTo(PaymentStatus.REFUNDED)) {
             throw new CustomException(ErrorCode.INVALID_PAYMENT_STATUS);

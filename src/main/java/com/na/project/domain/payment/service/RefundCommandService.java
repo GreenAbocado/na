@@ -28,7 +28,7 @@ public class RefundCommandService {
 			.orElseThrow(() -> new CustomException(ErrorCode.PAYMENT_NOT_FOUND));
 
 		// 1. 결제 상태 PAID → REFUNDED (아니면 INVALID_PAYMENT_STATUS)
-		// 웹훅은 결제를 REFUNDED로 바꾸지 않음(A안, 12/2 김명현 님과 결정)
+		// 웹훅은 결제를 REFUNDED로 바꾸지 않음(A안, 12/2 결정)
 		// → 이 메서드가 결제를 REFUNDED로 바꾸는 유일한 경로
 		payment.markAsRefunded();
 
