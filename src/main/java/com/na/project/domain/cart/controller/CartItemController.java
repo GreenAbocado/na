@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.na.project.domain.cart.dto.Request.AddCartItemRequest;
-import com.na.project.domain.cart.dto.Request.UpdateCartItemRequest;
-import com.na.project.domain.cart.dto.Response.AddCartItemResponse;
-import com.na.project.domain.cart.dto.Response.CartItemResponse;
+import com.na.project.domain.cart.dto.CartItemAddRequest;
+import com.na.project.domain.cart.dto.CartItemUpdateRequest;
+import com.na.project.domain.cart.dto.CartItemAddResponse;
+import com.na.project.domain.cart.dto.CartItemResponse;
 import com.na.project.domain.cart.facade.CartItemFacade;
 import com.na.project.domain.cart.service.CartItemService;
 
@@ -32,10 +32,10 @@ public class CartItemController {
 	private final CartItemService cartItemService;
 
 	@PostMapping("/items")
-	public ResponseEntity<AddCartItemResponse> addItem(@AuthenticationPrincipal Long memberId,
-		@Valid @RequestBody AddCartItemRequest request) {
+	public ResponseEntity<CartItemAddResponse> addItem(@AuthenticationPrincipal Long memberId,
+		@Valid @RequestBody CartItemAddRequest request) {
 		Long cartItemId = cartItemFacade.addItem(memberId, request);
-		return ResponseEntity.ok(new AddCartItemResponse(cartItemId));
+		return ResponseEntity.ok(new CartItemAddResponse(cartItemId));
 	}
 
 	@GetMapping("/items")
@@ -46,7 +46,7 @@ public class CartItemController {
 	@PatchMapping("/items/{id}")
 	public ResponseEntity<Void> updateQuantity(@AuthenticationPrincipal Long memberId,
 		@PathVariable Long id,
-		@Valid @RequestBody UpdateCartItemRequest request) {
+		@Valid @RequestBody CartItemUpdateRequest request) {
 		cartItemService.updateQuantity(memberId, id, request.quantity());
 		return ResponseEntity.ok().build();
 	}

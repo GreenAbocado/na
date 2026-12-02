@@ -420,7 +420,7 @@
             </div>
             <div class="field">
                 <label>결제 금액 (원) <span class="required">*</span></label>
-                <input type="number" id="amount" placeholder="ex) 39000" min="100"/>
+                <input type="number" id="amount" placeholder="ex) 39000" min="100" max="1000000"/>
                 <span class="field-hint">포인트 차감 후 실제 PG 결제 금액을 입력하세요. 서버가 검증할 금액과 일치해야 합니다.</span>
             </div>
             <div class="field">
@@ -478,7 +478,7 @@
             <div class="next-hint">
                 <strong>다음 단계</strong> : 위 <code>portonePaymentId</code>를 복사한 뒤,
                 Postman으로 <strong>결제 확정 API</strong>를 호출하세요.<br>
-                (예: <code>POST /api/payments/confirm</code> : 팀이 설계한 경로 사용)
+                (예: <code>POST /payments/confirm</code> : 팀이 설계한 경로 사용)
             </div>
 
             <div class="json-section">
@@ -521,8 +521,8 @@
             return;
         }
         const amount = parseInt(amountRaw, 10);
-        if (!amount || amount < 100) {
-            alert("결제 금액을 올바르게 입력하세요. (최소 100원)");
+        if (!amount || amount < 100 || amount > 1000000) {
+            alert("결제 금액을 올바르게 입력하세요. (100원 ~ 1,000,000원)");
             return;
         }
 
@@ -543,6 +543,11 @@
                 customer: {fullName, email, phoneNumber},
             });
 
+            // PortOne V2는 실패·취소 시에도 예외 없이 응답에 code를 담아 돌려준다
+            if (response.code !== undefined) {
+                showError(response);
+                return;
+            }
             showSuccess(response);
         } catch (e) {
             showError(e);

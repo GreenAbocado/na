@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.na.project.domain.cart.dto.Response.CartItemResponse;
+import com.na.project.domain.cart.dto.CartItemResponse;
 import com.na.project.domain.cart.entity.CartItem;
 import com.na.project.domain.cart.repository.CartItemRepository;
 import lombok.RequiredArgsConstructor;
