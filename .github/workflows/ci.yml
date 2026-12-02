@@ -39,6 +39,7 @@ jobs:
 
       - name: Test
         env:
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
           PORTONE_WEBHOOK_SECRET: ${{ secrets.PORTONE_WEBHOOK_SECRET }}
         run: ./gradlew test
 
