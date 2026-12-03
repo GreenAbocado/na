@@ -42,7 +42,7 @@ public class Payment extends BaseEntity {
     private int totalAmount;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
     private PaymentStatus status;
 
     @Column(name = "paid_at")
@@ -62,7 +62,7 @@ public class Payment extends BaseEntity {
         return new Payment(orderId, totalAmount);
     }
 
-    // 환불(성제 님)에서 사용: PAID → REFUNDED
+    // 환불 시 사용: PAID → REFUNDED
     public void markAsRefunded() {
         if (!status.canTransitTo(PaymentStatus.REFUNDED)) {
             throw new CustomException(ErrorCode.INVALID_PAYMENT_STATUS);

@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
 public class RefundFacade {
 
 	// PortOne 취소 API 409 응답의 type (PaymentAlreadyCancelledError)
-	// TODO(성제): 실제 응답 로그로 값 확인 예정
+	// TODO: PortOne 409 응답의 실제 type 값 확인
 	private static final String PG_ALREADY_CANCELLED = "PAYMENT_ALREADY_CANCELLED";
 
 	private final PaymentService paymentService;

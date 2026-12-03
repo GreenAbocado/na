@@ -21,6 +21,7 @@ public enum ErrorCode {
 	REQUEST_FORBIDDEN(HttpStatus.FORBIDDEN, "G007", "권한이 없는 사용자입니다."),
 	REQUEST_JWT_EXPIRED(HttpStatus.UNAUTHORIZED, "G008", "토큰이 만료되었습니다."),
 	DB_INTEGRITY_VIOLATED(HttpStatus.CONFLICT, "G009", "중복되었거나 처리될 수 없는 데이터입니다."),
+	OPTIMISTIC_LOCK_FAILED(HttpStatus.CONFLICT, "G010", "동시에 요청이 처리되어 반영되지 않았습니다. 다시 시도해주세요"),
 
 	SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "G500", "서버 내부 오류입니다."),
 
@@ -46,20 +47,23 @@ public enum ErrorCode {
 	INSUFFICIENT_STOCK(HttpStatus.BAD_REQUEST, "P002", "재고가 부족합니다."),
 
 	//장바구니
-	CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "C001","장바구니 항목을 찾을 수 없습니다."),
-	CART_ITEM_INVALID_QUANTITY(HttpStatus.BAD_REQUEST, "C002","장바구니 수량은 1 이상이어야 합니다."),
+	CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "장바구니 항목을 찾을 수 없습니다."),
+	CART_ITEM_INVALID_QUANTITY(HttpStatus.BAD_REQUEST, "C002", "장바구니 수량은 1 이상이어야 합니다."),
 	CART_EMPTY(HttpStatus.BAD_REQUEST,"C003", "장바구니가 비어있습니다."),
+
 	// 주문
 	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "O001", "주문을 찾을 수 없습니다."),
-
+	ORDER_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "O002", "주문 항목을 찾을 수 없습니다."),
+	INVALID_ORDER_STATUS(HttpStatus.BAD_REQUEST, "O003", "현재 주문 상태에서는 상태를 변경할 수 없습니다."),
 	// 결제
 	// Payment
-	PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "PAY001", "존재하지 않는 결제입니다."),
-	FORBIDDEN_PAYMENT(HttpStatus.FORBIDDEN, "PAY002", "본인의 주문·결제가 아닙니다."),
-	AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "PAY003", "결제 금액이 주문 금액과 일치하지 않습니다."),
-	PAYMENT_NOT_PAID(HttpStatus.BAD_REQUEST, "PAY004", "PG사 결제가 완료되지 않았습니다."),
-	INVALID_PAYMENT_STATUS(HttpStatus.CONFLICT, "PAY005", "현재 결제 상태에서 처리할 수 없는 요청입니다."),
-	PG_COMMUNICATION_ERROR(HttpStatus.BAD_GATEWAY, "PAY006", "결제사와의 통신에 실패했습니다."),
+	PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "P001", "존재하지 않는 결제입니다."),
+	FORBIDDEN_PAYMENT(HttpStatus.FORBIDDEN, "P002", "본인의 주문·결제가 아닙니다."),
+	AMOUNT_MISMATCH(HttpStatus.BAD_REQUEST, "P003", "결제 금액이 주문 금액과 일치하지 않습니다."),
+	PAYMENT_NOT_PAID(HttpStatus.BAD_REQUEST, "P004", "PG사 결제가 완료되지 않았습니다."),
+	INVALID_PAYMENT_STATUS(HttpStatus.CONFLICT, "P005", "현재 결제 상태에서 처리할 수 없는 요청입니다."),
+	PG_COMMUNICATION_ERROR(HttpStatus.BAD_GATEWAY, "P006", "결제사와의 통신에 실패했습니다."),
+	WEBHOOK_EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "W001", "웹훅 이벤트를 찾을 수 없습니다.")
 	// ...
 
 	;

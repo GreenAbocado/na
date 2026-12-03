@@ -26,13 +26,13 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final OrderPaymentPort orderPaymentPort;
 
-    // 체크아웃(재원 님 OrderService)에서 호출 → 응답에 portonePaymentId, totalAmount 포함
+    // 주문 생성(체크아웃) 시 호출 → 응답에 portonePaymentId, totalAmount 포함
     @Transactional
     public Payment createPayment(Long orderId, int totalAmount) {
         return paymentRepository.save(Payment.create(orderId, totalAmount));
     }
 
-    // 웹훅(명현 님)에서도 사용
+    // 웹훅에서도 사용
     public Payment findByPortonePaymentId(String portonePaymentId) {
         return paymentRepository.findByPortonePaymentId(portonePaymentId)
                 .orElseThrow(() -> new CustomException(ErrorCode.PAYMENT_NOT_FOUND));
@@ -52,21 +52,22 @@ public class PaymentService {
 
     // 여러 주문 ID -> {orderId: paymentId} 맵 조회
     @Transactional(readOnly = true)
-    public Map<Long, Long> findPaymentIdMapByOrderIds(List<Long> orderIds) {
+    public Map<Long, String> findPaymentIdMapByOrderIds(List<Long> orderIds) {
         if (orderIds == null || orderIds.isEmpty()) {
             return Map.of();
         }
-        return paymentRepository.findIdsByOrderIds(orderIds).stream()
+        return paymentRepository.findAllByOrderIdIn(orderIds).stream()
+            .filter(payment -> payment.getPortonePaymentId() != null)
             .collect(Collectors.toMap(
-                row -> (Long) row[0],
-                row -> (Long) row[1],
+                Payment::getOrderId,
+                Payment::getPortonePaymentId,
                 (existing, replacement) -> replacement
             ));
     }
 
     // 단건 주문 ID -> Optional<Long> (paymentId) 조회
     @Transactional(readOnly = true)
-    public Optional<Long> findPaymentIdByOrderId(Long orderId) {
+    public Optional<String> findPaymentIdByOrderId(Long orderId) {
         return paymentRepository.findIdByOrderId(orderId);
     }
 }

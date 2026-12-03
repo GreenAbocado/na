@@ -5,6 +5,8 @@ import java.util.List;
 
 import com.na.project.domain.member.entity.Member;
 import com.na.project.global.entity.SoftDeleteBaseEntity;
+import com.na.project.global.exception.CustomException;
+import com.na.project.global.exception.ErrorCode;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -37,7 +39,7 @@ public class Order extends SoftDeleteBaseEntity {
 	private Member member;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private OrderStatus status = OrderStatus.PENDING_PAYMENT;
 
 	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -75,9 +77,7 @@ public class Order extends SoftDeleteBaseEntity {
 
 	private void changeStatus(OrderStatus targetStatus) {
 		if (!this.status.canTransitTo(targetStatus)) {
-			throw new IllegalStateException(
-				"주문 상태를 변경할 수 없습니다. 현재 상태=" + this.status + ", 목표 상태=" + targetStatus
-			);
+			throw new CustomException(ErrorCode.INVALID_ORDER_STATUS);
 		}
 		this.status = targetStatus;
 	}
