@@ -120,5 +120,4 @@ public class ProductService {
 	public Product findProductEntity(Long productId) {
 		return findActiveProduct(productId);
 	}
-
 }
