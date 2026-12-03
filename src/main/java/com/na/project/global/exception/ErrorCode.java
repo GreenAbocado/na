@@ -45,6 +45,8 @@ public enum ErrorCode {
 	// 상품
 	INVALID_QUANTITY(HttpStatus.BAD_REQUEST, "P001", "유효하지 않은 수량입니다."),
 	INSUFFICIENT_STOCK(HttpStatus.BAD_REQUEST, "P002", "재고가 부족합니다."),
+	INVALID_PRODUCT_STATUS(HttpStatus.BAD_REQUEST, "P003", "판매 상태는 필수입니다."),
+	PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "P004", "존재하지 않는 상품입니다."),
 
 	//장바구니
 	CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "C001", "장바구니 항목을 찾을 수 없습니다."),
@@ -55,6 +57,7 @@ public enum ErrorCode {
 	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "O001", "주문을 찾을 수 없습니다."),
 	ORDER_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "O002", "주문 항목을 찾을 수 없습니다."),
 	INVALID_ORDER_STATUS(HttpStatus.BAD_REQUEST, "O003", "현재 주문 상태에서는 상태를 변경할 수 없습니다."),
+
 	// 결제
 	// Payment
 	PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "P001", "존재하지 않는 결제입니다."),

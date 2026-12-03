@@ -10,6 +10,8 @@ import com.na.project.domain.product.dto.ProductResponse;
 import com.na.project.domain.product.dto.ProductUpdateRequest;
 import com.na.project.domain.product.entity.Product;
 import com.na.project.domain.product.repository.ProductRepository;
+import com.na.project.global.exception.CustomException;
+import com.na.project.global.exception.ErrorCode;
 
 import lombok.RequiredArgsConstructor;
 
@@ -96,7 +98,7 @@ public class ProductService {
 	@Transactional
 	public void delete(Long id) {
 		Product product = productRepository.findById(id)
-			.orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
+			.orElseThrow(() -> new CustomException(ErrorCode.PRODUCT_NOT_FOUND));
 		if (product.getDeletedAt() != null) {
 			return;
 		}
@@ -106,7 +108,7 @@ public class ProductService {
 	// 삭제할 상품 조회
 	private Product findActiveProduct(Long id) {
 		return productRepository.findByIdAndDeletedAtIsNull(id)
-			.orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
+			.orElseThrow(() -> new CustomException(ErrorCode.PRODUCT_NOT_FOUND));
 	}
 
 	// 엔티티 생성

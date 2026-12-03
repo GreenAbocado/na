@@ -1,8 +1,6 @@
 package com.na.project.domain.product.entity;
 
-import java.time.LocalDateTime;
 
-import com.na.project.global.entity.BaseEntity;
 import com.na.project.global.entity.SoftDeleteBaseEntity;
 import com.na.project.global.exception.CustomException;
 import com.na.project.global.exception.ErrorCode;
@@ -15,10 +13,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 
 /**
  * 상품 정보를 나타내는 엔티티입니다.
@@ -59,13 +55,13 @@ public class Product extends SoftDeleteBaseEntity {
 	 */
 	public void configureProduct(String name, int price, int stock, String description, ProductStatus status) {
 		if (price < 0) {
-			throw new IllegalArgumentException("가격은 0 이상이어야 합니다.");
+			throw new CustomException(ErrorCode.INVALID_QUANTITY);
 		}
 		if (stock < 0) {
-			throw new IllegalArgumentException("재고는 0 이상이어야 합니다.");
+			throw new CustomException(ErrorCode.INVALID_QUANTITY);
 		}
 		if (status == null) {
-			throw new IllegalArgumentException("판매 상태는 필수입니다.");
+			throw new CustomException(ErrorCode.INVALID_PRODUCT_STATUS);
 		}
 		this.name = name;
 		this.price = price;
