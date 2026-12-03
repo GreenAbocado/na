@@ -11,7 +11,7 @@ import com.na.project.domain.cart.entity.CartItem;
 import com.na.project.domain.cart.service.CartItemService;
 import com.na.project.domain.member.entity.Member;
 import com.na.project.domain.member.service.MemberService;
-import com.na.project.domain.order.dto.CheckoutResponse;
+import com.na.project.domain.order.dto.OrtderCheckoutResponse;
 import com.na.project.domain.order.dto.OrderCheckoutRequest;
 import com.na.project.domain.order.dto.OrderCheckoutResponse;
 import com.na.project.domain.order.dto.OrderResponse;
@@ -37,16 +37,16 @@ public class OrderFacade {
 	private final OrderService orderService;
 	private final PaymentService paymentService;
 
-	public CheckoutResponse getCheckout(Long memberId, List<Long> cartItemIds) {
+	public OrtderCheckoutResponse getCheckout(Long memberId, List<Long> cartItemIds) {
 		List<CartItem> cartItems = getValidateCartItems(
 			memberId, cartItemIds != null ? cartItemIds : List.of()
 		);
 
-		List<CheckoutResponse.CheckoutItemResponse> items = cartItems.stream()
+		List<OrtderCheckoutResponse.CheckoutItemResponse> items = cartItems.stream()
 			.map(cartItem -> {
 				int price = cartItem.getProduct().getPrice();
 				int subtotal = price * cartItem.getQuantity();
-				return new CheckoutResponse.CheckoutItemResponse(
+				return new OrtderCheckoutResponse.CheckoutItemResponse(
 					cartItem.getProductId(),
 					cartItem.getProduct().getName(),
 					price,
@@ -57,10 +57,10 @@ public class OrderFacade {
 			.toList();
 
 		int totalPrice = items.stream()
-			.mapToInt(CheckoutResponse.CheckoutItemResponse::subtotal)
+			.mapToInt(OrtderCheckoutResponse.CheckoutItemResponse::subtotal)
 			.sum();
 
-		return new CheckoutResponse(items, totalPrice);
+		return new OrtderCheckoutResponse(items, totalPrice);
 	}
 
 	@Transactional
@@ -137,6 +137,18 @@ public class OrderFacade {
 		}
 
 		return cartItems;
+	}
+
+	@Transactional
+	public void cancelOrder(Long memberId, Long orderId) {
+		Order order = orderService.findOrderEntity(orderId);
+		if (!order.getMemberId().equals(memberId)) {
+			throw new CustomException(ErrorCode.ORDER_NOT_FOUND);
+		}
+		order.cancel();
+		for (OrderItem orderItem : order.getOrderItems()) {
+			orderItem.getProduct().restoreStock(orderItem.getQuantity());
+		}
 	}
 }
 

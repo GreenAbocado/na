@@ -5,12 +5,17 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.na.project.domain.cart.entity.CartItem;
+import com.na.project.domain.cart.repository.CartItemRepository;
 import com.na.project.domain.member.entity.Member;
+import com.na.project.domain.order.dto.OrderCheckoutRequest;
+import com.na.project.domain.order.dto.OrderCheckoutResponse;
 import com.na.project.domain.order.repository.OrderRepository;
 import com.na.project.domain.order.dto.OrderItemResponse;
 import com.na.project.domain.order.dto.OrderResponse;
 import com.na.project.domain.order.entity.Order;
 import com.na.project.domain.order.entity.OrderItem;
+import com.na.project.domain.product.entity.Product;
 import com.na.project.global.exception.CustomException;
 import com.na.project.global.exception.ErrorCode;
 
@@ -20,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class OrderService {
+
 	private final OrderRepository orderRepository;
 
 	@Transactional

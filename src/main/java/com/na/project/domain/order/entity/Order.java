@@ -37,7 +37,7 @@ public class Order extends SoftDeleteBaseEntity {
 	private Member member;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private OrderStatus status = OrderStatus.PENDING_PAYMENT;
 
 	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
