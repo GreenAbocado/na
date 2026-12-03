@@ -2,7 +2,7 @@ package com.na.project.domain.order.dto;
 
 import java.util.List;
 
-public record OrtderCheckoutResponse(
+public record CheckoutResponse(
 	List<CheckoutItemResponse> items,
 	int totalPrice
 ) {
