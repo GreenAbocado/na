@@ -11,7 +11,7 @@ import com.na.project.domain.cart.entity.CartItem;
 import com.na.project.domain.cart.service.CartItemService;
 import com.na.project.domain.member.entity.Member;
 import com.na.project.domain.member.service.MemberService;
-import com.na.project.domain.order.dto.OrtderCheckoutResponse;
+import com.na.project.domain.order.dto.CheckoutResponse;
 import com.na.project.domain.order.dto.OrderCheckoutRequest;
 import com.na.project.domain.order.dto.OrderCheckoutResponse;
 import com.na.project.domain.order.dto.OrderResponse;
@@ -37,16 +37,16 @@ public class OrderFacade {
 	private final OrderService orderService;
 	private final PaymentService paymentService;
 
-	public OrtderCheckoutResponse getCheckout(Long memberId, List<Long> cartItemIds) {
+	public CheckoutResponse getCheckout(Long memberId, List<Long> cartItemIds) {
 		List<CartItem> cartItems = getValidateCartItems(
 			memberId, cartItemIds != null ? cartItemIds : List.of()
 		);
 
-		List<OrtderCheckoutResponse.CheckoutItemResponse> items = cartItems.stream()
+		List<CheckoutResponse.CheckoutItemResponse> items = cartItems.stream()
 			.map(cartItem -> {
 				int price = cartItem.getProduct().getPrice();
 				int subtotal = price * cartItem.getQuantity();
-				return new OrtderCheckoutResponse.CheckoutItemResponse(
+				return new CheckoutResponse.CheckoutItemResponse(
 					cartItem.getProductId(),
 					cartItem.getProduct().getName(),
 					price,
@@ -57,10 +57,10 @@ public class OrderFacade {
 			.toList();
 
 		int totalPrice = items.stream()
-			.mapToInt(OrtderCheckoutResponse.CheckoutItemResponse::subtotal)
+			.mapToInt(CheckoutResponse.CheckoutItemResponse::subtotal)
 			.sum();
 
-		return new OrtderCheckoutResponse(items, totalPrice);
+		return new CheckoutResponse(items, totalPrice);
 	}
 
 	@Transactional
