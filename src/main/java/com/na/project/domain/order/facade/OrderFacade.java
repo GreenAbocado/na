@@ -96,7 +96,7 @@ public class OrderFacade {
 		return new OrderCheckoutResponse(
 			order.getId(),
 			payment.getPortonePaymentId(),
-			totalPrice,
+			payment.getTotalAmount(),
 			order.getOrderName(),
 			order.getStatus().name()
 		);
@@ -105,7 +105,7 @@ public class OrderFacade {
 	public List<OrderResponse> getOrders(Long memberId) {
 		List<Order> orders = orderService.findOrderEntities(memberId);
 		List<Long> orderIds = orders.stream().map(Order::getId).toList();
-		Map<Long, Long> paymentMap = paymentService.findPaymentIdMapByOrderIds(orderIds);
+		Map<Long, String> paymentMap = paymentService.findPaymentIdMapByOrderIds(orderIds);
 
 		return orders.stream()
 			.map(order -> orderService.toResponse(order, paymentMap.get(order.getId())))
@@ -117,10 +117,10 @@ public class OrderFacade {
 		if (!order.getMemberId().equals(memberId)) {
 			throw new CustomException(ErrorCode.ORDER_NOT_FOUND);
 		}
-		Long paymentId = paymentService.findPaymentIdByOrderId(orderId).orElseThrow(
+		String portonePaymentId = paymentService.findPaymentIdByOrderId(orderId).orElseThrow(
 			() -> new CustomException(ErrorCode.PAYMENT_NOT_FOUND)
 		);
-		return orderService.toResponse(order, paymentId);
+		return orderService.toResponse(order, portonePaymentId);
 	}
 
 	private List<CartItem> getValidateCartItems(Long memberId, List<Long> cartItemIds) {

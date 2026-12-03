@@ -20,6 +20,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.na.project.domain.payment.entity.Payment;
@@ -39,6 +40,7 @@ import com.na.project.global.exception.ErrorCode;
  * - PortOne, 주문은 가짜(@MockitoBean): 외부 의존 없이 결제 쪽 로직만 검증
  * - 클래스에 @Transactional을 붙이지 않음: 스레드마다 각자 트랜잭션이 커밋돼야 실제 경쟁이 일어남
  */
+@ActiveProfiles("test")
 @SpringBootTest
 class PaymentConfirmConcurrencyTest {
 
