@@ -31,8 +31,12 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 
-// AdminCheckInterceptor에 의해 항상 요청 관리자의 유효성을 보장
-
+/**
+ * 관리자 리소스 컨트롤러
+ *
+ * <p> 관리자의 경우, 서비스에 영향을 미치는 로직 다수 존재하기에 토큰 유효성 검증 사전에 진행
+ * <p> {@link com.na.project.global.security.interceptor.AdminCheckInterceptor}에서 DB와 JWT가 일치하는 경우에만 접근 가능
+ */
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/admin/admins")
