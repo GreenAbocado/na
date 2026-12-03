@@ -5,6 +5,7 @@ import static com.na.project.global.exception.ErrorCode.*;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -78,6 +79,12 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(AccessDeniedException.class)
 	public void handleAccessDeniedException(AccessDeniedException e) {
 		throw e;
+	}
+
+	// 낙관적 락 예외 처리 (최종 포괄 처리)
+	@ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+	public ResponseEntity<ErrorResponse> handleObjectOptimisticLockingFailureException(HttpServletRequest request) {
+		return handleError(request, OPTIMISTIC_LOCK_FAILED);
 	}
 
 	// DB 무결성 위반
