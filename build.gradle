@@ -28,6 +28,8 @@ jar {
 }
 
 dependencies {
+    // Swagger
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 
     // Spring Core, Web
     implementation 'org.springframework.boot:spring-boot-starter-validation'
