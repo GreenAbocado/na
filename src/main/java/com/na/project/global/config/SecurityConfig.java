@@ -41,6 +41,7 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
 				.requestMatchers(HttpMethod.GET, "/products", "/products/{id:\\d+}").permitAll()
 				.requestMatchers(HttpMethod.POST, "/payments/webhook").permitAll()
+				.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll() // 스웨거용
 				.requestMatchers("/payment-test/**").denyAll()  // 테스트 파일 운영 서버 허용 여부에 따라 변경
 				.requestMatchers("/admin/**").hasAnyRole(CS.name(), OPERATOR.name(), SUPER.name())
 				.anyRequest().hasRole(MEMBER.name()));
