@@ -12,6 +12,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,6 +29,7 @@ import lombok.NoArgsConstructor;
  *	SUPER 간에 상태/역할 변경 불가
  * 	SUPER 관리자는 가입 불가 (역할 변경으로만 가능)
  * 	마지막 SUPER 관리자는 상태/역할 변경, 탈퇴 불가
+ *  SUPER 관리자는 활성 또는 삭제로만 존재 가능
  *
  * 	탈퇴 시 개인정보 보호 및 재가입을 위해 email, phone_number, password 필드를 d_{id}로 변경
  * */
@@ -55,12 +57,16 @@ public class Admin extends SoftDeleteBaseEntity {
 	private String phoneNumber;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 15)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private AdminRole role;
 
 	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 15)
+	@Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
 	private AdminStatus status;
+
+	/** 낙관적 락 버전 관리, 충돌 시 ObjectOptimisticLockingFailureException 발생 가능 (희박) */
+	@Version
+	private Long version;
 
 	@Builder
 	private Admin(String name, String email, String password, String phoneNumber, AdminRole role) {
@@ -104,11 +110,11 @@ public class Admin extends SoftDeleteBaseEntity {
 
 	// SUPER 관리자 제외 역할 변경 가능 (관리자 상태와 상관없이 변경 가능)
 	public void changeRole(AdminRole newRole) {
-		if (!role.isChangeable()) {
+		if (this.isSuper()) {
 			throw new CustomException(ErrorCode.SUPER_CHANGE_REJECTED);
 		}
 
-		// SUPER 관리자로 변경하는데 활성상태가 아니면 이후 요청부터 막혀버리는 경우 대비 (슈퍼 관리자의 상태 변경은 불가)
+		// 활성 상태가 아닌 SUPER 관리자가 존재할 경우 비즈니스 규칙 위반
 		if (newRole == AdminRole.SUPER && !isActive()) {
 			throw new CustomException(ErrorCode.ADMIN_NOT_ACTIVE);
 		}
@@ -118,7 +124,7 @@ public class Admin extends SoftDeleteBaseEntity {
 
 	// SUPER 관리자 제외 상태 변경 가능
 	public void changeStatus(AdminStatus newStatus) {
-		if (!role.isChangeable()) {
+		if (this.isSuper()) {
 			throw new CustomException(ErrorCode.SUPER_CHANGE_REJECTED);
 		}
 
