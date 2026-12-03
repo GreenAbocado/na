@@ -9,7 +9,7 @@ portone:
   api-secret: ${PORTONE_API_SECRET:}
   store-id: ${PORTONE_STORE_ID:}
   channel-key: ${PORTONE_CHANNEL_KEY:}
-제  webhook-secret: whsec_dGVzdF93ZWJob29rX3NlY3JldF9rZXlfZm9yX2Np
+  webhook-secret: whsec_dGVzdF93ZWJob29rX3NlY3JldF9rZXlfZm9yX2Np
 
 jwt:
   expire: 30m
