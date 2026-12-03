@@ -1,5 +1,6 @@
 package com.na.project.infra.portone.webhook;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,7 +20,7 @@ public class WebhookController {
 	private final PortOneWebhookVerifier portOneWebhookVerifier;
 	private final WebhookHandler webhookHandler;
 
-	@PostMapping("/webhooks/portone")
+	@PostMapping("/payments/webhook")
 	public ResponseEntity<Void> handlePortOneWebhook(
 		@RequestHeader("webhook-id") String webhookId,
 		@RequestHeader("webhook-timestamp") String webhookTimestamp,
@@ -33,7 +34,7 @@ public class WebhookController {
 			webhook = portOneWebhookVerifier.verify(body, webhookId, webhookSignature, webhookTimestamp);
 		} catch (WebhookVerificationException e) {
 			log.warn("[Webhook] verification failed id={} reason={}", webhookId, e.getMessage());
-			return ResponseEntity.ok().build();
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 
 		webhookHandler.handle(webhookId, webhook, body);
