@@ -33,10 +33,11 @@ public class ProductService {
 	public ProductResponse create(ProductCreateRequest request) {
 		Product product = new Product();
 		product.configureProduct(
-			request.getName(),
-			request.getPrice(),
-			request.getStock(),
-			request.getDescription()
+			request.name(),
+			request.price(),
+			request.stock(),
+			request.description(),
+			request.status()
 		);
 		Product savedProduct = productRepository.save(product);
 		return toResponse(savedProduct);
@@ -77,10 +78,11 @@ public class ProductService {
 	public ProductResponse update(Long id, ProductUpdateRequest request) {
 		Product product = findActiveProduct(id);
 		product.update(
-			request.getName(),
-			request.getPrice(),
-			request.getStock(),
-			request.getDescription()
+			request.name(),
+			request.price(),
+			request.stock(),
+			request.description(),
+			request.status()
 		);
 		return toResponse(product);
 	}
@@ -114,9 +116,11 @@ public class ProductService {
 			product.getName(),
 			product.getPrice(),
 			product.getStock(),
-			product.getDescription()
+			product.getDescription(),
+			product.getStatus()
 		);
 	}
+
 	public Product findProductEntity(Long productId) {
 		return findActiveProduct(productId);
 	}
