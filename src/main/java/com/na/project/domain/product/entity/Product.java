@@ -88,11 +88,12 @@ public class Product extends SoftDeleteBaseEntity {
 		this.stock -= quantity;
 	}
 
-	// 재고 원복 메서드
+	// 재고 복구 매서드
 	public void restoreStock(int quantity) {
 		if (quantity <= 0) {
 			throw new CustomException(ErrorCode.INVALID_QUANTITY);
 		}
 		this.stock += quantity;
 	}
+
 }
