@@ -138,5 +138,17 @@ public class OrderFacade {
 
 		return cartItems;
 	}
+
+	@Transactional
+	public void cancelOrder(Long memberId, Long orderId) {
+		Order order = orderService.findOrderEntity(orderId);
+		if (!order.getMemberId().equals(memberId)) {
+			throw new CustomException(ErrorCode.ORDER_NOT_FOUND);
+		}
+		order.cancel();
+		for (OrderItem orderItem : order.getOrderItems()) {
+			orderItem.getProduct().restoreStock(orderItem.getQuantity());
+		}
+	}
 }
 
