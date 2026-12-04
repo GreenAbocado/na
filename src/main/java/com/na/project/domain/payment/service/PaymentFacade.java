@@ -18,6 +18,7 @@ import com.na.project.global.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.HttpClientErrorException;
 
 @Slf4j
 @Service
@@ -69,6 +70,10 @@ public class PaymentFacade {
         PaymentGatewayResponse pg;
         try {
             pg = paymentGateway.getPayment(portonePaymentId);
+        } catch (HttpClientErrorException.NotFound e) {
+            // PortOne에 결제 내역 없음 = 아직 결제창에서 결제하지 않음 → 상태를 바꾸지 않는다
+            log.warn("PortOne에 결제 내역 없음, IN_PROGRESS 유지: portonePaymentId={}", portonePaymentId);
+            throw new CustomException(ErrorCode.PAYMENT_NOT_FOUND);
         } catch (RestClientException e) {
             // 타임아웃·통신 오류는 "실패"가 아니라 "모름" → 상태를 바꾸지 않고 재시도 가능하게 둔다
             log.warn("PortOne 결제 조회 실패, IN_PROGRESS 유지: portonePaymentId={}", portonePaymentId, e);
