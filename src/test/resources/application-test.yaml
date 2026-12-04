@@ -1,3 +1,13 @@
+#OrderConcurrency
+#spring:
+#  datasource:
+#    url: jdbc:mysql://localhost:3306/local?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+#    username: root
+#    password:
+#  jpa:
+#    hibernate:
+#      ddl-auto: update
 jwt:
   expire: 30m
   secret: AAwgRX9mSCRWB8WE59BcsgzK+Z5Qn1kPG/Z2nJwaQCY=
