@@ -12,6 +12,11 @@ spring:
         format_sql: true
         show_sql: true
 
+  flyway:
+    locations:
+      - classpath:db/migration
+      - classpath:db/seed
+
 logging:
   level:
     com.na.project: debug
