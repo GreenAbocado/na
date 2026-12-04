@@ -3,7 +3,6 @@ package com.na.project.domain.member.service;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.*;
-import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -60,32 +59,36 @@ class MemberServiceTest {
 		given(memberRepository.findByIdAndDeletedAtIsNull(MEMBER_ID)).willReturn(Optional.empty());
 	}
 
+	// 변경: 요청 객체를 만드는 곳을 한 군데로 모았다
+	private MemberSignupRequest signupRequest() {
+		return new MemberSignupRequest("홍길동", "hong@test.com", "test1234", "010-1111-1111");
+	}
+
 	// ---------- 회원가입 ----------
 
 	@Test
 	@DisplayName("회원가입 성공: 비밀번호를 암호화해서 저장한다")
 	void signup_success() {
-		MemberSignupRequest request =
-			new MemberSignupRequest("홍길동", "hong@test.com", "test1234", "010-1111-1111");
-		given(memberRepository.existsByEmail("hong@test.com")).willReturn(false);
-		given(memberRepository.existsByPhoneNumber("010-1111-1111")).willReturn(false);
-		given(passwordEncoder.encode("test1234")).willReturn("encoded-pw");
+		MemberSignupRequest request = signupRequest();
+		// 변경: 스텁 조건을 고정 문자열이 아니라 요청 객체의 값으로 지정한다
+		given(memberRepository.existsByEmail(request.email())).willReturn(false);
+		given(memberRepository.existsByPhoneNumber(request.phoneNumber())).willReturn(false);
+		given(passwordEncoder.encode(request.password())).willReturn("encoded-pw");
 
 		memberService.signup(request);
 
 		ArgumentCaptor<Member> captor = ArgumentCaptor.forClass(Member.class);
 		verify(memberRepository).save(captor.capture());
 		Member saved = captor.getValue();
-		assertThat(saved.getEmail()).isEqualTo("hong@test.com");
+		assertThat(saved.getEmail()).isEqualTo(request.email());   // 변경
 		assertThat(saved.getPassword()).isEqualTo("encoded-pw");   // 원문이 아니라 암호화된 값
 	}
 
 	@Test
 	@DisplayName("이메일이 중복이면 DUPLICATED_EMAIL이고 저장하지 않는다")
 	void signup_duplicatedEmail() {
-		MemberSignupRequest request =
-			new MemberSignupRequest("홍길동", "hong@test.com", "test1234", "010-1111-1111");
-		given(memberRepository.existsByEmail("hong@test.com")).willReturn(true);
+		MemberSignupRequest request = signupRequest();
+		given(memberRepository.existsByEmail(request.email())).willReturn(true);   // 변경
 
 		assertThatThrownBy(() -> memberService.signup(request))
 			.isInstanceOf(CustomException.class)
@@ -97,10 +100,9 @@ class MemberServiceTest {
 	@Test
 	@DisplayName("전화번호가 중복이면 DUPLICATED_PHONE_NUMBER이고 저장하지 않는다")
 	void signup_duplicatedPhone() {
-		MemberSignupRequest request =
-			new MemberSignupRequest("홍길동", "hong@test.com", "test1234", "010-1111-1111");
-		given(memberRepository.existsByEmail("hong@test.com")).willReturn(false);
-		given(memberRepository.existsByPhoneNumber("010-1111-1111")).willReturn(true);
+		MemberSignupRequest request = signupRequest();
+		given(memberRepository.existsByEmail(request.email())).willReturn(false);              // 변경
+		given(memberRepository.existsByPhoneNumber(request.phoneNumber())).willReturn(true);   // 변경
 
 		assertThatThrownBy(() -> memberService.signup(request))
 			.isInstanceOf(CustomException.class)
@@ -140,35 +142,38 @@ class MemberServiceTest {
 	@DisplayName("수정 성공: 이름과 전화번호가 바뀐다")
 	void update_success() {
 		givenActiveMember();
-		given(memberRepository.existsByPhoneNumber("010-2222-2222")).willReturn(false);
+		MemberUpdateRequest request = new MemberUpdateRequest("김철수", "010-2222-2222");
+		given(memberRepository.existsByPhoneNumber(request.phoneNumber())).willReturn(false);   // 변경
 
-		MemberResponse response =
-			memberService.update(MEMBER_ID, new MemberUpdateRequest("김철수", "010-2222-2222"));
+		MemberResponse response = memberService.update(MEMBER_ID, request);
 
-		assertThat(response.name()).isEqualTo("김철수");
-		assertThat(response.phoneNumber()).isEqualTo("010-2222-2222");
-		assertThat(member.getName()).isEqualTo("김철수");
+		assertThat(response.name()).isEqualTo(request.name());                  // 변경
+		assertThat(response.phoneNumber()).isEqualTo(request.phoneNumber());    // 변경
+		assertThat(member.getName()).isEqualTo(request.name());                 // 변경
 	}
 
 	@Test
 	@DisplayName("전화번호를 바꾸지 않으면 중복 검사를 하지 않는다")
 	void update_samePhone_skipsDuplicateCheck() {
 		givenActiveMember();
+		MemberUpdateRequest request = new MemberUpdateRequest("김철수", "010-1111-1111");
+		// 변경: 요청의 전화번호가 회원의 현재 전화번호와 같은 상황을 만든다
+		ReflectionTestUtils.setField(member, "phoneNumber", request.phoneNumber());
 
-		memberService.update(MEMBER_ID, new MemberUpdateRequest("김철수", "010-1111-1111"));
+		memberService.update(MEMBER_ID, request);
 
 		verify(memberRepository, never()).existsByPhoneNumber(anyString());
-		assertThat(member.getName()).isEqualTo("김철수");
+		assertThat(member.getName()).isEqualTo(request.name());   // 변경
 	}
 
 	@Test
 	@DisplayName("다른 회원이 쓰는 전화번호로 바꾸면 DUPLICATED_PHONE_NUMBER이고 값은 그대로다")
 	void update_duplicatedPhone() {
 		givenActiveMember();
-		given(memberRepository.existsByPhoneNumber("010-2222-2222")).willReturn(true);
+		MemberUpdateRequest request = new MemberUpdateRequest("김철수", "010-2222-2222");
+		given(memberRepository.existsByPhoneNumber(request.phoneNumber())).willReturn(true);   // 변경
 
-		assertThatThrownBy(() ->
-			memberService.update(MEMBER_ID, new MemberUpdateRequest("김철수", "010-2222-2222")))
+		assertThatThrownBy(() -> memberService.update(MEMBER_ID, request))
 			.isInstanceOf(CustomException.class)
 			.extracting("errorCode").isEqualTo(ErrorCode.DUPLICATED_PHONE_NUMBER);
 
@@ -193,10 +198,11 @@ class MemberServiceTest {
 	@DisplayName("비밀번호 변경 성공: 새 비밀번호를 암호화해서 저장한다")
 	void changePassword_success() {
 		givenActiveMember();
-		given(passwordEncoder.matches("test1234", "encoded-old")).willReturn(true);
-		given(passwordEncoder.encode("newpass5678")).willReturn("encoded-new");
+		MemberPasswordUpdateRequest request = new MemberPasswordUpdateRequest("test1234", "newpass5678");
+		given(passwordEncoder.matches(request.currentPassword(), "encoded-old")).willReturn(true);   // 변경
+		given(passwordEncoder.encode(request.newPassword())).willReturn("encoded-new");              // 변경
 
-		memberService.changePassword(MEMBER_ID, new MemberPasswordUpdateRequest("test1234", "newpass5678"));
+		memberService.changePassword(MEMBER_ID, request);
 
 		assertThat(member.getPassword()).isEqualTo("encoded-new");
 	}
@@ -205,10 +211,10 @@ class MemberServiceTest {
 	@DisplayName("현재 비밀번호가 틀리면 PASSWORD_MISMATCH이고 비밀번호는 그대로다")
 	void changePassword_mismatch() {
 		givenActiveMember();
-		given(passwordEncoder.matches("wrong1234", "encoded-old")).willReturn(false);
+		MemberPasswordUpdateRequest request = new MemberPasswordUpdateRequest("wrong1234", "newpass5678");
+		given(passwordEncoder.matches(request.currentPassword(), "encoded-old")).willReturn(false);   // 변경
 
-		assertThatThrownBy(() ->
-			memberService.changePassword(MEMBER_ID, new MemberPasswordUpdateRequest("wrong1234", "newpass5678")))
+		assertThatThrownBy(() -> memberService.changePassword(MEMBER_ID, request))
 			.isInstanceOf(CustomException.class)
 			.extracting("errorCode").isEqualTo(ErrorCode.PASSWORD_MISMATCH);
 
