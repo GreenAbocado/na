@@ -1,0 +1,41 @@
+Parameters:
+  SystemName:
+    Type: String
+    Default: "na"
+  EnvName:
+    Type: String
+    Default: "prod"
+  DbName:
+    Type: String
+    Default: "commerce"
+
+Resources:
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupName: !Sub ${SystemName}-${EnvName}-db-subnet-group
+      DBSubnetGroupDescription: !Sub ${SystemName}-${EnvName}-db-subnet-group
+      SubnetIds:
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-data-subnet01
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-data-subnet02
+
+  # 스택 배포 전 파라미터 스토어에 DB_USERNAME, DB_PASSWORD 등록
+  DbInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      Engine: mysql
+      DBInstanceClass: db.t4g.micro
+      AllocatedStorage: 20
+      DBName: !Ref DbName
+      MasterUsername: !Sub "{{resolve:ssm:/${SystemName}/${EnvName}/DB_USERNAME}}"
+      MasterUserPassword: !Sub "{{resolve:ssm-secure:/${SystemName}/${EnvName}/DB_PASSWORD}}"
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups:
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-rds-sg
+
+  DbUrlParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /${SystemName}/${EnvName}/DB_URL
+      Type: String
+      Value: !Sub jdbc:mysql://${DbInstance.Endpoint.Address}:${DbInstance.Endpoint.Port}/${DbName}

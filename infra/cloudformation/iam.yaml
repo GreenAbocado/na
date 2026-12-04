@@ -1,0 +1,109 @@
+Parameters:
+  SystemName:
+    Type: String
+    Default: "na"
+  EnvName:
+    Type: String
+    Default: "prod"
+  GitHubRepo:
+    Type: String
+    Default: "GreenAbocado@206030706/na@1472762598"
+
+Resources:
+
+  # ----------- EC2 Role ----------
+  # (ECR pull, SSM 접속, parameter 읽기)
+  Ec2Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${SystemName}-${EnvName}-ec2-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Service:
+                - "ec2.amazonaws.com"
+            Action:
+              - "sts:AssumeRole"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+      Policies:
+        - PolicyName: read-parameters
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ssm:GetParameter
+                  - ssm:GetParameters
+                  - ssm:GetParametersByPath
+                Resource:
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${SystemName}/${EnvName}
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${SystemName}/${EnvName}/*
+
+  Ec2InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles:
+        - !Ref Ec2Role
+
+  # ----------- GitHub Actions Role ----------
+  # (ECR 토큰 발급, ECR push, parameter 쓰기 (이미지 태그만), ASG 리프레시 및 진행 조회)
+  GitHubRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${SystemName}-${EnvName}-github-actions-role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated:
+                !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/main
+      Policies:
+        - PolicyName: deploy-role
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+
+              - Effect: Allow
+                Action:
+                  - ecr:CompleteLayerUpload
+                  - ecr:UploadLayerPart
+                  - ecr:InitiateLayerUpload
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:PutImage
+                  - ecr:BatchGetImage
+                Resource: !Sub arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/${SystemName}-${EnvName}-ecr
+
+              - Effect: Allow
+                Action: ssm:PutParameter
+                Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${SystemName}/${EnvName}/IMAGE_TAG
+
+              - Effect: Allow
+                Action: autoscaling:StartInstanceRefresh
+                Resource: !Sub arn:aws:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/${SystemName}-${EnvName}-asg
+
+              - Effect: Allow
+                Action: autoscaling:DescribeInstanceRefreshes
+                Resource: "*"
+
+
+# ----------- Export ----------
+Outputs:
+  Ec2InstanceProfile:
+    Value: !Ref Ec2InstanceProfile
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-ec2-instance-profile
+  GitHubRoleArn:
+    Value: !GetAtt GitHubRole.Arn

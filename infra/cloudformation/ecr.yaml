@@ -1,0 +1,39 @@
+Parameters:
+  SystemName:
+    Type: String
+    Default: "na"
+  EnvName:
+    Type: String
+    Default: "prod"
+
+Resources:
+  Repository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub ${SystemName}-${EnvName}-ecr
+      ImageTagMutability: IMMUTABLE
+      EmptyOnDelete: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {
+            "rules":[{
+              "rulePriority":1,
+              "selection":{
+                "tagStatus":"any",
+                "countType":"imageCountMoreThan",
+                "countNumber":10
+              },
+              "action":{"type":"expire"}
+            }]
+          }
+
+  EcrUriParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub /${SystemName}/${EnvName}/ECR_URI
+      Type: String
+      Value: !GetAtt Repository.RepositoryUri
+
+Outputs:
+  EcrUri:
+    Value: !GetAtt Repository.RepositoryUri

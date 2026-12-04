@@ -1,0 +1,74 @@
+Parameters:
+  SystemName:
+    Type: String
+    Default: "na"
+  EnvName:
+    Type: String
+    Default: "prod"
+
+Resources:
+  AlbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub ${SystemName}-${EnvName}-alb-sg
+      GroupDescription: !Sub ${SystemName}-${EnvName}-alb-sg
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+      VpcId:
+        Fn::ImportValue: !Sub ${SystemName}-${EnvName}-vpc
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-alb-sg
+
+  Ec2SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub ${SystemName}-${EnvName}-ec2-sg
+      GroupDescription: !Sub ${SystemName}-${EnvName}-ec2-sg
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourceSecurityGroupId: !GetAtt AlbSecurityGroup.GroupId
+      VpcId:
+        Fn::ImportValue: !Sub ${SystemName}-${EnvName}-vpc
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-ec2-sg
+
+  RdsSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub ${SystemName}-${EnvName}-rds-sg
+      GroupDescription: !Sub ${SystemName}-${EnvName}-rds-sg
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !GetAtt Ec2SecurityGroup.GroupId
+      VpcId:
+        Fn::ImportValue: !Sub ${SystemName}-${EnvName}-vpc
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-rds-sg
+
+Outputs:
+  AlbSecurityGroup:
+    Value: !Ref AlbSecurityGroup
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-alb-sg
+  Ec2SecurityGroup:
+    Value: !Ref Ec2SecurityGroup
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-ec2-sg
+  RdsSecurityGroup:
+    Value: !Ref RdsSecurityGroup
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-rds-sg
