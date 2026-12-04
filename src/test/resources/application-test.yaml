@@ -8,6 +8,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+  flyway:
+    enabled: false
+
 jwt:
   expire: 30m
   secret: AAwgRX9mSCRWB8WE59BcsgzK+Z5Qn1kPG/Z2nJwaQCY=
