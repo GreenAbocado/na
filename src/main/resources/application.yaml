@@ -4,12 +4,8 @@ spring:
   autoconfigure:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
 
-portone:
-  base-url: "https://api.portone.io"
-  api-secret: ${PORTONE_API_SECRET:}
-  store-id: ${PORTONE_STORE_ID:}
-  channel-key: ${PORTONE_CHANNEL_KEY:}
-  webhook-secret: ${PORTONE_WEBHOOK_SECRET:}
-
 jwt:
   expire: 30m
+
+portone:
+  base-url: "https://api.portone.io"
