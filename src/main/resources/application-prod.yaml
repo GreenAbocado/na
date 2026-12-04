@@ -2,6 +2,11 @@ spring:
   config:
     import: aws-parameterstore:/na/prod/
 
+  cloud:
+    aws:
+      region:
+        static: ap-northeast-2
+
   datasource:
     url: ${DB_URL}?serverTimezone=Asia/Seoul
     username: ${DB_USERNAME}
