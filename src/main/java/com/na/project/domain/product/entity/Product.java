@@ -13,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -43,6 +44,10 @@ public class Product extends SoftDeleteBaseEntity {
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	private ProductStatus status;
+
+	@Version
+	@Column(nullable = false)
+	private Long version;
 
 	/**
 	 * 상품의 기본 속성(이름, 가격, 재고, 설명)을 검증 후 설정합니다.

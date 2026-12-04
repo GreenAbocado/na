@@ -3,6 +3,7 @@ package com.na.project.domain.product.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.na.project.domain.product.dto.ProductCreateRequest;
@@ -126,4 +127,24 @@ public class ProductService {
 	public Product findProductEntity(Long productId) {
 		return findActiveProduct(productId);
 	}
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public int deductStockOnce(Long productId, int quantity) {
+		Product product = findActiveProduct(productId);
+		product.deductStock(quantity);
+		productRepository.flush();
+		int remainingStock = product.getStock();
+		return remainingStock;
+	}
+
+	@Transactional
+	public int restoreStockOnce(Long productId, int quantity) {
+		Product product = findActiveProduct(productId);
+		product.restoreStock(quantity);
+		productRepository.flush();
+		int remainingStock = product.getStock();
+		return remainingStock;
+	}
+
+
 }

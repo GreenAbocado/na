@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import com.na.project.domain.order.service.OrderService;
 import com.na.project.domain.payment.entity.Payment;
 import com.na.project.domain.payment.service.PaymentService;
 import com.na.project.domain.product.entity.Product;
+import com.na.project.domain.product.service.ProductService;
 import com.na.project.global.exception.CustomException;
 import com.na.project.global.exception.ErrorCode;
 
@@ -32,10 +34,15 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Transactional(readOnly = true)
 public class OrderFacade {
+
+	private static final int MAX_RETRIES = 3;
+	private static final long BACKOFF_MILLIS = 30L;
+
 	private final CartItemService cartItemService;
 	private final MemberService memberService;
 	private final OrderService orderService;
 	private final PaymentService paymentService;
+	private final ProductService productService;
 
 	public CheckoutResponse getCheckout(Long memberId, List<Long> cartItemIds) {
 		List<CartItem> cartItems = getValidateCartItems(
@@ -66,40 +73,28 @@ public class OrderFacade {
 	@Transactional
 	public OrderCheckoutResponse createOrder(Long memberId, OrderCheckoutRequest request) {
 		List<Long> cartItemIds = (request != null) ? request.cartItemIds() : List.of();
-
 		Member member = memberService.findById(memberId);
-
 		List<CartItem> cartItems = getValidateCartItems(memberId, cartItemIds);
 
-		List<OrderItem> orderItems = new ArrayList<>();
-
-		for (CartItem cartItem : cartItems) {
-			Product product = cartItem.getProduct();
-			product.deductStock(cartItem.getQuantity());
-
-			OrderItem orderItem = new OrderItem(
-				product,
-				product.getPrice(),
-				cartItem.getQuantity()
-			);
-			orderItems.add(orderItem);
+		for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+			try {
+				OrderCheckoutResponse response = orderService.createOrderWithStockDeduction(
+					member,
+					cartItems,
+					productService,
+					paymentService,
+					cartItemService
+				);
+				return response;
+			} catch (ObjectOptimisticLockingFailureException e) {
+				if (attempt == MAX_RETRIES) {
+					throw new CustomException(ErrorCode.OPTIMISTIC_LOCK_FAILED);
+				}
+				sleepQuietly(BACKOFF_MILLIS * attempt);
+			}
 		}
-		int totalPrice = orderItems.stream().mapToInt(OrderItem::getSubtotal).sum();
 
-		Order order = orderService.createOrder(member, orderItems, totalPrice);
-
-		Payment payment = paymentService.createPayment(order.getId(), order.calculateTotalPrice());
-
-		List<Long> orderedItemIds = cartItems.stream().map(CartItem::getId).toList();
-		cartItemService.clearCartItems(orderedItemIds, memberId);
-
-		return new OrderCheckoutResponse(
-			order.getId(),
-			payment.getPortonePaymentId(),
-			payment.getTotalAmount(),
-			order.getOrderName(),
-			order.getStatus().name()
-		);
+		throw new CustomException(ErrorCode.OPTIMISTIC_LOCK_FAILED);
 	}
 
 	public List<OrderResponse> getOrders(Long memberId) {
@@ -147,8 +142,18 @@ public class OrderFacade {
 		}
 		order.cancel();
 		for (OrderItem orderItem : order.getOrderItems()) {
-			orderItem.getProduct().restoreStock(orderItem.getQuantity());
+			Long productId = orderItem.getProduct().getId();
+			int quantity = orderItem.getQuantity();
+			productService.restoreStockOnce(productId, quantity);
+		}
+	}
+
+	private void sleepQuietly(long millis) {
+		try {
+			Thread.sleep(millis);
+		} catch (InterruptedException ie) {
+			Thread.currentThread().interrupt();
+			throw new CustomException(ErrorCode.OPTIMISTIC_LOCK_FAILED);
 		}
 	}
 }
-
