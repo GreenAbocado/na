@@ -8,6 +8,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -28,6 +29,11 @@ import com.na.project.domain.payment.port.PaymentGatewayResponse;
 import com.na.project.global.exception.CustomException;
 import com.na.project.global.exception.ErrorCode;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.HttpClientErrorException;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+
 
 /**
  * PaymentFacade 단위 테스트.
@@ -173,5 +179,23 @@ class PaymentFacadeTest {
 
         verify(paymentCommandService, never()).fail(any(), any());
         verify(paymentCommandService, never()).approve(any(), any());
+    }
+
+    @Test
+    @DisplayName("PortOne에 결제 내역 없음(404) → PAYMENT_NOT_FOUND, 상태 변경 없음")
+    void confirmPayment_pgNotFound_keepInProgress() {
+        given(paymentService.findByPortonePaymentId(portonePaymentId)).willReturn(payment);
+        given(paymentGateway.getPayment(portonePaymentId)).willThrow(
+                HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", new HttpHeaders(), null, null));
+
+        assertThatThrownBy(() -> paymentFacade.confirmPayment(portonePaymentId))
+                .isInstanceOf(CustomException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.PAYMENT_NOT_FOUND);
+
+        assertThat(payment.getStatus()).isEqualTo(PaymentStatus.IN_PROGRESS);
+        verify(paymentCommandService, never()).fail(any(), any());
+        verify(paymentCommandService, never()).approve(any(), any());
+        verify(paymentGateway, never()).cancelPayment(anyString(), anyString(), anyString());
     }
 }
