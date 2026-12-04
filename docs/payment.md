@@ -31,12 +31,13 @@
 
 ### 주요 에러 코드
 
-| 코드 | HTTP | 상황 |
-|---|---|---|
-| `AMOUNT_MISMATCH` | 400 | PortOne 결제 금액과 주문 금액이 다름 (PG 취소 후 FAILED) |
-| `PAYMENT_NOT_PAID` | 400 | PortOne 결제 상태가 PAID가 아님 |
-| `INVALID_PAYMENT_STATUS` | 409 | 이미 처리된 결제 (IN_PROGRESS가 아님) |
-| `PG_COMMUNICATION_ERROR` | 502 | PortOne 응답을 받지 못함 (상태 유지, 조회 API로 재확인) |
+| 코드                     | HTTP | 상황                                                     |
+|--------------------------|------|----------------------------------------------------------|
+| `PAYMENT_NOT_FOUND`      | 404  | 결제가 없음 (우리 DB에 없거나, PortOne에 결제 내역 없음 = 결제창 결제 전, 상태 유지) |
+| `AMOUNT_MISMATCH`        | 400  | PortOne 결제 금액과 주문 금액이 다름 (PG 취소 후 FAILED) |
+| `PAYMENT_NOT_PAID`       | 400  | PortOne 결제 상태가 PAID가 아님                          |
+| `INVALID_PAYMENT_STATUS` | 409  | 이미 처리된 결제 (IN_PROGRESS가 아님)                    |
+| `PG_COMMUNICATION_ERROR` | 502  | PortOne 응답을 받지 못함 (상태 유지, 조회 API로 재확인)  |                                                      |
 
 ---
 
@@ -141,6 +142,5 @@ payment
 ## 알려진 한계
 
 - 오래 IN_PROGRESS로 남은 결제를 PortOne과 대조하는 정리 작업은 없음
-- PortOne 404(결제 없음)가 통신 실패(502)로 응답됨 → 에러 코드 분리 예정
 - 보상 취소 자체가 실패하면 로그를 남기고 수동 처리
 - 부분 환불, 포인트 복합결제, 정기 구독결제는 미구현 (현재 구조에서 확장 가능)
