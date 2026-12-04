@@ -143,8 +143,6 @@ public class OrderConcurrencyTest {
 
 		readyLatch.await();
 		startLatch.countDown();
-		readyLatch.await();
-		startLatch.countDown();
 		boolean finished = doneLatch.await(10, TimeUnit.SECONDS);
 		executorService.shutdownNow();
 		assertThat(finished).isTrue();
