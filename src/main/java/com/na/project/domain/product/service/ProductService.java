@@ -3,6 +3,7 @@ package com.na.project.domain.product.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.na.project.domain.product.dto.ProductCreateRequest;
@@ -10,6 +11,8 @@ import com.na.project.domain.product.dto.ProductResponse;
 import com.na.project.domain.product.dto.ProductUpdateRequest;
 import com.na.project.domain.product.entity.Product;
 import com.na.project.domain.product.repository.ProductRepository;
+import com.na.project.global.exception.CustomException;
+import com.na.project.global.exception.ErrorCode;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,10 +36,11 @@ public class ProductService {
 	public ProductResponse create(ProductCreateRequest request) {
 		Product product = new Product();
 		product.configureProduct(
-			request.getName(),
-			request.getPrice(),
-			request.getStock(),
-			request.getDescription()
+			request.name(),
+			request.price(),
+			request.stock(),
+			request.description(),
+			request.status()
 		);
 		Product savedProduct = productRepository.save(product);
 		return toResponse(savedProduct);
@@ -77,10 +81,11 @@ public class ProductService {
 	public ProductResponse update(Long id, ProductUpdateRequest request) {
 		Product product = findActiveProduct(id);
 		product.update(
-			request.getName(),
-			request.getPrice(),
-			request.getStock(),
-			request.getDescription()
+			request.name(),
+			request.price(),
+			request.stock(),
+			request.description(),
+			request.status()
 		);
 		return toResponse(product);
 	}
@@ -94,7 +99,7 @@ public class ProductService {
 	@Transactional
 	public void delete(Long id) {
 		Product product = productRepository.findById(id)
-			.orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
+			.orElseThrow(() -> new CustomException(ErrorCode.PRODUCT_NOT_FOUND));
 		if (product.getDeletedAt() != null) {
 			return;
 		}
@@ -104,7 +109,7 @@ public class ProductService {
 	// 삭제할 상품 조회
 	private Product findActiveProduct(Long id) {
 		return productRepository.findByIdAndDeletedAtIsNull(id)
-			.orElseThrow(() -> new IllegalArgumentException("존재하지 않는 상품입니다."));
+			.orElseThrow(() -> new CustomException(ErrorCode.PRODUCT_NOT_FOUND));
 	}
 
 	// 엔티티 생성
@@ -114,10 +119,32 @@ public class ProductService {
 			product.getName(),
 			product.getPrice(),
 			product.getStock(),
-			product.getDescription()
+			product.getDescription(),
+			product.getStatus()
 		);
 	}
+
 	public Product findProductEntity(Long productId) {
 		return findActiveProduct(productId);
 	}
+
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public int deductStockOnce(Long productId, int quantity) {
+		Product product = findActiveProduct(productId);
+		product.deductStock(quantity);
+		productRepository.flush();
+		int remainingStock = product.getStock();
+		return remainingStock;
+	}
+
+	@Transactional
+	public int restoreStockOnce(Long productId, int quantity) {
+		Product product = findActiveProduct(productId);
+		product.restoreStock(quantity);
+		productRepository.flush();
+		int remainingStock = product.getStock();
+		return remainingStock;
+	}
+
+
 }

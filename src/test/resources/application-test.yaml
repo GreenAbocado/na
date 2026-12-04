@@ -1,3 +1,13 @@
+#OrderConcurrency
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
 jwt:
   expire: 30m
   secret: AAwgRX9mSCRWB8WE59BcsgzK+Z5Qn1kPG/Z2nJwaQCY=

@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,6 +38,7 @@ public class ProductController {
 	 * @return 생성된 상품 정보와 201 Created 상태 코드
 	 */
 	@PostMapping
+	@PreAuthorize("hasRole('SUPER')")
 	public ResponseEntity<ProductResponse> create(@RequestBody @Valid ProductCreateRequest request) {
 		return ResponseEntity
 			.status(HttpStatus.CREATED)
@@ -72,6 +74,7 @@ public class ProductController {
 	 * @return 수정된 상품 응답
 	 */
 	@PutMapping("/{id}")
+	@PreAuthorize("hasRole('SUPER')")
 	public ResponseEntity<ProductResponse> update(
 		@PathVariable Long id,
 		@RequestBody @Valid ProductUpdateRequest request
@@ -86,6 +89,7 @@ public class ProductController {
 	 * @return 204 No Content 응답
 	 */
 	@DeleteMapping("/{id}")
+	@PreAuthorize("hasRole('SUPER')")
 	public ResponseEntity<Void> delete(
 		@PathVariable Long id
 	) {
