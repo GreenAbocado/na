@@ -1,0 +1,74 @@
+Parameters:
+  SystemName:
+    Type: String
+    Default: "na"
+  EnvName:
+    Type: String
+    Default: "prod"
+  HostedZoneName:
+    Type: String
+    Default: "abocado.click."
+
+Resources:
+  Alb:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: !Sub ${SystemName}-${EnvName}-alb
+      Subnets:
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-public-subnet01
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-public-subnet02
+      SecurityGroups:
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-alb-sg
+
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${SystemName}-${EnvName}-tg
+      VpcId:
+        Fn::ImportValue: !Sub ${SystemName}-${EnvName}-vpc
+      Port: 8080
+      Protocol: HTTP
+      HealthCheckPath: /actuator/health
+
+  HttpListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Alb
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: redirect
+          RedirectConfig:
+            Protocol: HTTPS
+            Port: "443"
+            StatusCode: HTTP_301
+
+  HttpsListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref Alb
+      Port: 443
+      Protocol: HTTPS
+      SslPolicy: ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09
+      Certificates:
+        - CertificateArn: !Sub "{{resolve:ssm:/${SystemName}/${EnvName}/CERTIFICATE_ARN}}"
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref TargetGroup
+
+  DnsRecord:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneName: !Ref HostedZoneName
+      Name: !Sub "{{resolve:ssm:/${SystemName}/${EnvName}/API_DOMAIN}}"
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt Alb.DNSName
+        HostedZoneId: !GetAtt Alb.CanonicalHostedZoneID
+
+
+Outputs:
+  TargetGroup:
+    Value: !Ref TargetGroup
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-tg

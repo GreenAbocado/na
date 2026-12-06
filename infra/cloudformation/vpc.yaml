@@ -1,0 +1,227 @@
+Parameters:
+  SystemName:
+    Type: String
+    Default: "na"
+  EnvName:
+    Type: String
+    Default: "prod"
+  VpcCidr:
+    Type: String
+    Default: 10.0.0.0/24
+
+  # 각 서브넷 당 32-5=27개 사용 가능
+  PublicSubnet01Cidr:
+    Type: String
+    Default: 10.0.0.0/27
+  PublicSubnet02Cidr:
+    Type: String
+    Default: 10.0.0.32/27
+  AppSubnet01Cidr:
+    Type: String
+    Default: 10.0.0.64/27
+  AppSubnet02Cidr:
+    Type: String
+    Default: 10.0.0.96/27
+  DataSubnet01Cidr:
+    Type: String
+    Default: 10.0.0.128/27
+  DataSubnet02Cidr:
+    Type: String
+    Default: 10.0.0.160/27
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: "true"
+      EnableDnsHostnames: "true"
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-vpc
+
+
+  # -------- 서브넷 --------
+
+  PublicSubnet01:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Ref PublicSubnet01Cidr
+      AvailabilityZone: !Select [ "0", !GetAZs "" ]
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-public-subnet01
+
+  PublicSubnet02:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Ref PublicSubnet02Cidr
+      AvailabilityZone: !Select [ "1", !GetAZs "" ]
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-public-subnet02
+
+  AppSubnet01:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Ref AppSubnet01Cidr
+      AvailabilityZone: !Select [ "0", !GetAZs "" ]
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-app-subnet01
+
+  AppSubnet02:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Ref AppSubnet02Cidr
+      AvailabilityZone: !Select [ "1", !GetAZs "" ]
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-app-subnet02
+
+  DataSubnet01:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Ref DataSubnet01Cidr
+      AvailabilityZone: !Select [ "0", !GetAZs "" ]
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-data-subnet01
+
+  DataSubnet02:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: !Ref DataSubnet02Cidr
+      AvailabilityZone: !Select [ "1", !GetAZs "" ]
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-data-subnet02
+
+
+  # -------- 게이트웨이 --------
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: !Sub ${SystemName}-${EnvName}-igw
+
+  InternetGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      InternetGatewayId: !Ref InternetGateway
+      VpcId: !Ref Vpc
+
+  NATGateway:
+    Type: AWS::EC2::NatGateway
+    DependsOn: InternetGatewayAttachment
+    Properties:
+      AvailabilityMode: regional
+      VpcId: !Ref Vpc
+
+
+  # # -------- 라우팅 테이블 --------
+
+  PublicRTB:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+
+  AppRTB:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+
+  DataRTB:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+
+  PublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: InternetGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRTB
+      DestinationCidrBlock: "0.0.0.0/0"
+      GatewayId: !Ref InternetGateway
+
+  AppRoute:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: !Ref AppRTB
+      DestinationCidrBlock: "0.0.0.0/0"
+      NatGatewayId: !Ref NATGateway
+
+  PublicRTBAssociation1:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet01
+      RouteTableId: !Ref PublicRTB
+
+  PublicRTBAssociation2:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet02
+      RouteTableId: !Ref PublicRTB
+
+  AppRTBAssociation1:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref AppSubnet01
+      RouteTableId: !Ref AppRTB
+
+  AppRTBAssociation2:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref AppSubnet02
+      RouteTableId: !Ref AppRTB
+
+  DataRTBAssociation1:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref DataSubnet01
+      RouteTableId: !Ref DataRTB
+
+  DataRTBAssociation2:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref DataSubnet02
+      RouteTableId: !Ref DataRTB
+
+  # -------- Export --------
+Outputs:
+  Vpc:
+    Value: !Ref Vpc
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-vpc
+  PublicSubnet01:
+    Value: !Ref PublicSubnet01
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-public-subnet01
+  PublicSubnet02:
+    Value: !Ref PublicSubnet02
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-public-subnet02
+  AppSubnet01:
+    Value: !Ref AppSubnet01
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-app-subnet01
+  AppSubnet02:
+    Value: !Ref AppSubnet02
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-app-subnet02
+  DataSubnet01:
+    Value: !Ref DataSubnet01
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-data-subnet01
+  DataSubnet02:
+    Value: !Ref DataSubnet02
+    Export:
+      Name: !Sub ${SystemName}-${EnvName}-data-subnet02

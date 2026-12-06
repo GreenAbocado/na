@@ -8,13 +8,18 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+  flyway:
+    enabled: false
+  cloud:
+    aws:
+      parameterstore:
+        enabled: false
+
 jwt:
-  expire: 30m
   secret: AAwgRX9mSCRWB8WE59BcsgzK+Z5Qn1kPG/Z2nJwaQCY=
 
 portone:
-  base-url: "https://api.portone.io"
-  api-secret: ${PORTONE_API_SECRET:}
-  store-id: ${PORTONE_STORE_ID:}
-  channel-key: ${PORTONE_CHANNEL_KEY:}
-  webhook-secret: whsec_dGVzdC13ZWJob29rLXNlY3JldA==
+  api-secret: ${PORTONE_API_SECRET:dummy}
+  store-id: ${PORTONE_STORE_ID:dummy}
+  channel-key: ${PORTONE_CHANNEL_KEY:dummy}
+  webhook-secret: ${PORTONE_WEBHOOK_SECRET:j49AQXe3dq1DTPdl5zKGvv8FwOE1L3BeeEE4F8a2cvE=}

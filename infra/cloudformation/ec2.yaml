@@ -1,0 +1,63 @@
+Parameters:
+  SystemName:
+    Type: String
+    Default: "na"
+  EnvName:
+    Type: String
+    Default: "prod"
+
+Resources:
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: "{{resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64}}"
+        InstanceType: t4g.small
+        IamInstanceProfile:
+          Name:
+            Fn::ImportValue: !Sub ${SystemName}-${EnvName}-ec2-instance-profile
+        SecurityGroupIds:
+          - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-ec2-sg
+        UserData:
+          Fn::Base64: !Sub |
+            #!/bin/bash
+            set -eu
+            
+            dnf install -y docker
+            systemctl enable --now docker
+            
+            get() { 
+              aws ssm get-parameter \
+              --name /${SystemName}/${EnvName}/$1 \
+              --with-decryption \
+              --query Parameter.Value \
+              --output text \
+              --region ${AWS::Region}
+            }
+            
+            ECR_URI=$(get ECR_URI)
+            IMAGE_TAG=$(get IMAGE_TAG)
+            REGISTRY=$(echo $ECR_URI | cut -d/ -f1)
+            aws ecr get-login-password --region ${AWS::Region} \
+              | docker login -u AWS --password-stdin $REGISTRY
+            
+            docker run -d --restart always -p 8080:8080 \
+              -e SPRING_PROFILES_ACTIVE=prod \
+              $ECR_URI:$IMAGE_TAG
+
+  AutoScalingGroup:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      AutoScalingGroupName: !Sub ${SystemName}-${EnvName}-asg
+      MinSize: 2
+      MaxSize: 6
+      VPCZoneIdentifier:
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-app-subnet01
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-app-subnet02
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      TargetGroupARNs:
+        - Fn::ImportValue: !Sub ${SystemName}-${EnvName}-tg
+      HealthCheckType: ELB
+      HealthCheckGracePeriod: 300
