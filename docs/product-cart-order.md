@@ -32,7 +32,7 @@
 
 ## 상품
 
-### 상품 등록 `POST /products`
+### 상품 등록 `POST /admin/products`
 
 ```json
 {
@@ -56,7 +56,7 @@
 }
 ```
 
-### 상품 수정: `PUT /products/{id}`
+### 상품 수정: `PUT /admin/products/{id}`
 ```json
 {
   "name": "무선 마우스 프로",
@@ -113,7 +113,7 @@
 }
 ```
 
-### 상품 삭제 `DELETE /products/{id}`
+### 상품 삭제 `DELETE /admin/products/{id}`
 ### 응답: `204 OK`
 
 ---
@@ -348,6 +348,7 @@
 domain
 |-- product
 |   |-- controller
+|   |   |-- AdminProductController.java 
 |   |   `-- ProductController.java           
 |   |-- dto
 |   |   |-- ProductCreateRequest.java
