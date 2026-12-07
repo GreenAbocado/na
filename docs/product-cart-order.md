@@ -8,11 +8,11 @@
 
 | 기능 | Method | URL                        | 인증 | 응답          | 상태          |
 |---|---|----------------------------|---|---------------|---------------|
-| 상품 등록 | `POST` | `/products`                | `ROLE_SUPER` | `201 Created` | `완료`        |
+| 상품 등록 | `POST` | `/admin/products`          | `ROLE_SUPER` | `201 Created` | `완료`        |
 | 상품 전체 조회 | `GET` | `/products`                | 공개/인증 없음 | `200 OK`      | `완료` |
 | 상품 단건 조회 | `GET` | `/products/{id}`           | 공개/인증 없음 | `200 OK`      | `완료` |
-| 상품 수정 | `PUT` | `/products/{id}`           | `ROLE_SUPER` | `200 OK`      | `완료` |
-| 상품 삭제 | `DELETE` | `/products/{id}`           | `ROLE_SUPER` | `200 OK`      | `완료` |
+| 상품 수정 | `PUT` | `/admin/products/{id}`     | `ROLE_SUPER` | `200 OK`      | `완료` |
+| 상품 삭제 | `DELETE` | `/admin/products/{id}`     | `ROLE_SUPER` | `200 OK`      | `완료` |
 | 장바구니 상품 추가 | `POST` | `/cart/items`              | 회원 | `200 OK`      | `완료` |
 | 장바구니 조회 | `GET` | `/cart/items`              | 회원 | `200 OK`      | `완료` |
 | 장바구니 수량 수정 | `PATCH` | `/cart/items/{itemId}`     | 회원 | `200 OK`      | `완료` |
