@@ -3,7 +3,7 @@
 > 스파르타 내일배움캠프 실시간 커머스 개발자 양성 과정 · Spring 6기
 > 회원 · 상품 · 장바구니 · 주문 · 결제 · 환불 · 관리자 기능을 갖춘 커머스 백엔드 API
 
-<!-- TODO: 배포 주소 추가 -->
+> 배포: https://api.abocado.click
 
 ---
 
@@ -39,8 +39,8 @@
 | 분류 | 사용 기술 |
 |---|---|
 | Language | Java 21 |
-| Framework | Spring Boot 4.2, Spring Data JPA, Spring Security |
-| Database | MySQL 8.4 (Docker), H2 (테스트) |
+| Framework | Spring Boot 4.2, Spring Data JPA, Spring Security, Spring AOP |
+| Database | MySQL 8.4 (Docker), H2 (테스트), Flyway(마이그레이션) |
 | 인증 | JWT |
 | 결제 | PortOne V2 (KG이니시스 테스트 채널) |
 | 문서화 | Swagger (springdoc-openapi)  |
@@ -115,9 +115,8 @@ sequenceDiagram
 ---
 
 ## API 명세
-<!-- TODO: 배포 후 Swagger UI 주소로 교체 -->
 - OpenAPI 명세: `docs/api/openapi.json`
-- Swagger UI (로컬): 서버 실행 후 http://localhost:8080/swagger-ui/index.html
+- Swagger UI: https://api.abocado.click/swagger-ui/index.html
 
 ---
 
@@ -152,23 +151,16 @@ docker compose up -d
 | 파트 | 담당 | 문서 |
 |---|---|---|
 | 회원 | 문성제 | [docs/member.md](docs/member.md) |
-| 인증/인가 · 관리자 | 이정현 | [docs/auth.md](docs/auth.md) |
-| 상품 · 장바구니 · 주문 | 정재원 | [docs/product-order.md](docs/product-order.md) |
+| 인증/인가 · 관리자 | 이정현 | -|
+| 상품 · 장바구니 · 주문 | 정재원 | [docs/product-cart-order.md](docs/product-cart-order.md) |
 | 결제 | 김다현 | [docs/payment.md](docs/payment.md) |
-| 환불 | 문성제 | <!-- TODO: 파일명 확인 (member.md에 포함 또는 refund.md) --> |
+| 환불 | 문성제 | [docs/refund.md](docs/refund.md) |
 | 웹훅 | 김명현 | [docs/webhook.md](docs/webhook.md) |
 
 ---
 
 ## 트러블슈팅
 [트러블슈팅 모음](docs/troubleshooting.md)
-
-<!-- TODO: 파트별 대표 1개씩 요약 추가 -->
-| 파트 | 주제 | 요약 |
-|---|---|---|
-| 결제 | 결제 확정과 웹훅 동시 도착 | 조건부 UPDATE로 한 번만 확정. 동시성 테스트와 통합 테스트로 검증 |
-| 환불 | PG 취소 성공 후 DB 반영 실패 | PG 취소를 먼저 하고 성공 시 DB 반영. 재요청 시 PortOne "이미 취소됨(409)"이면 DB만 맞춤 |
-
 
 ---
 

@@ -23,27 +23,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 상품 도메인의 HTTP 요청을 처리하는 컨트롤러입니다.
+ * 상품 도메인의 일반 HTTP 요청을 처리하는 컨트롤러입니다.
  */
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
 public class ProductController {
-	private final ProductService productService;
 
-	/**
-	 * 신규 상품을 등록합니다.
-	 *
-	 * @param request 상품 등록 요청 정보
-	 * @return 생성된 상품 정보와 201 Created 상태 코드
-	 */
-	@PostMapping
-	@PreAuthorize("hasRole('SUPER')")
-	public ResponseEntity<ProductResponse> create(@RequestBody @Valid ProductCreateRequest request) {
-		return ResponseEntity
-			.status(HttpStatus.CREATED)
-			.body(productService.create(request));
-	}
+	private final ProductService productService;
 
 	/**
 	 * 삭제되지 않은 전체 상품 목록을 조회합니다.
@@ -64,36 +51,5 @@ public class ProductController {
 	@GetMapping("/{id}")
 	public ResponseEntity<ProductResponse> detail(@PathVariable Long id) {
 		return ResponseEntity.ok(productService.findById(id));
-	}
-
-	/**
-	 * 기존 상품 정보를 수정합니다.
-	 *
-	 * @param id 수정할 상품 ID
-	 * @param request 상품 수정 요청 정보
-	 * @return 수정된 상품 응답
-	 */
-	@PutMapping("/{id}")
-	@PreAuthorize("hasRole('SUPER')")
-	public ResponseEntity<ProductResponse> update(
-		@PathVariable Long id,
-		@RequestBody @Valid ProductUpdateRequest request
-	) {
-		return ResponseEntity.ok(productService.update(id, request));
-	}
-
-	/**
-	 * 상품을 삭제합니다.
-	 *
-	 * @param id 삭제할 상품 ID
-	 * @return 204 No Content 응답
-	 */
-	@DeleteMapping("/{id}")
-	@PreAuthorize("hasRole('SUPER')")
-	public ResponseEntity<Void> delete(
-		@PathVariable Long id
-	) {
-		productService.delete(id);
-		return ResponseEntity.noContent().build();
 	}
 }
