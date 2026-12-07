@@ -14,6 +14,11 @@ java {
     }
 }
 
+// ★ 추가: Mockito를 자바 에이전트로 쓰기 위한 설정 (테스트 실행 때 나오는 경고 제거용)
+configurations {
+    mockitoAgent
+}
+
 repositories {
     mavenCentral()
 }
@@ -23,6 +28,8 @@ jar {
 }
 
 dependencies {
+    // Swagger
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
 
     // Spring Core, Web
     implementation 'org.springframework.boot:spring-boot-starter-validation'
@@ -31,12 +38,27 @@ dependencies {
     // Security
     implementation 'org.springframework.boot:spring-boot-starter-security'
 
+    // jwt
+    implementation platform("io.jsonwebtoken:jjwt-bom:0.13.0")
+    implementation 'io.jsonwebtoken:jjwt-api'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson'
+
     // Ops
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // AWS
+    implementation platform("io.awspring.cloud:spring-cloud-aws-dependencies:4.2.2")
+    implementation "io.awspring.cloud:spring-cloud-aws-starter-parameter-store"
 
     // DB, ORM
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     runtimeOnly 'com.mysql:mysql-connector-j'
+    implementation 'org.springframework.boot:spring-boot-starter-flyway'
+    implementation 'org.flywaydb:flyway-mysql'
+
+    // PortOne Server SDK
+    implementation 'io.portone:server-sdk:0.23.0'
 
     // Dev Tools
     compileOnly 'org.projectlombok:lombok'
@@ -46,14 +68,16 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'   // ★ 중복되던 두 번째 줄은 삭제
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
     testCompileOnly 'org.projectlombok:lombok'
     testRuntimeOnly 'com.h2database:h2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testAnnotationProcessor 'org.projectlombok:lombok'
+    mockitoAgent('org.mockito:mockito-core') { transitive = false }   // ★ 추가
 }
 
 tasks.named('test') {
     useJUnitPlatform()
+    jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"   // ★ 추가
 }

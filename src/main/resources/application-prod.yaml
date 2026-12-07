@@ -1,1 +1,26 @@
-이후 배포 준비할 시기에 작성
+spring:
+  config:
+    import: aws-parameterstore:/na/prod/
+
+  cloud:
+    aws:
+      region:
+        static: ap-northeast-2
+
+  datasource:
+    url: ${DB_URL}?serverTimezone=Asia/Seoul
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+jwt:
+  secret: ${JWT_SECRET}
+
+portone:
+  api-secret: ${PORTONE_API_SECRET}
+  store-id: ${PORTONE_STORE_ID}
+  channel-key: ${PORTONE_CHANNEL_KEY:}
+  webhook-secret: ${PORTONE_WEBHOOK_SECRET}
