@@ -31,16 +31,15 @@
 
 ### 주요 에러 코드
 
-| 코드                     | HTTP | 상황                                                     |
-|--------------------------|------|----------------------------------------------------------|
-| `PAYMENT_NOT_FOUND`      | 404  | 결제가 없음 (우리 DB에 없거나, PortOne에 결제 내역 없음 = 결제창 결제 전, 상태 유지) |
-| `AMOUNT_MISMATCH`        | 400  | PortOne 결제 금액과 주문 금액이 다름 (PG 취소 후 FAILED) |
-| `PAYMENT_NOT_PAID`       | 400  | PortOne 결제 상태가 PAID가 아님                          |
-| `INVALID_PAYMENT_STATUS` | 409  | 이미 처리된 결제 (IN_PROGRESS가 아님)                    |
-| `PG_COMMUNICATION_ERROR` | 502  | PortOne 응답을 받지 못함 (상태 유지, 조회 API로 재확인)  |                                                      |
+| 코드 | HTTP | 상황 |
+|---|---|---|
+| `PAYMENT_NOT_FOUND` | 404 | 결제가 없음 (우리 DB에 없거나, PortOne에 결제 내역 없음 = 결제창 결제 전, 상태 유지) |
+| `AMOUNT_MISMATCH` | 400 | PortOne 결제 금액과 주문 금액이 다름 (PG 취소 후 FAILED) |
+| `PAYMENT_NOT_PAID` | 400 | PortOne 결제 상태가 PAID가 아님 |
+| `INVALID_PAYMENT_STATUS` | 409 | 이미 처리된 결제 (IN_PROGRESS가 아님) |
+| `PG_COMMUNICATION_ERROR` | 502 | PortOne 응답을 받지 못함 (상태 유지, 조회 API로 재확인) |
 
 ---
-
 ## 결제 흐름
 
 ```
@@ -120,7 +119,7 @@ payment
 3. 주문 응답의 **`portonePaymentId`와 금액**을 확인
 4. `http://localhost:8080/payment-test/index.html`에서 결제 ID와 금액을 **그대로** 입력하고 결제 (로컬 전용, 운영에서는 차단)
 5. Postman으로 `POST /payments/confirm` 호출
-   - 웹훅이 먼저 도착했다면 409(이미 처리된 결제)가 정상
+   - PortOne 웹훅은 배포 서버로 전송되므로, 로컬에서는 confirm API로 직접 확정
 6. `GET /payments/{portonePaymentId}`로 PAID 확인
 
 > 결제 ID와 금액이 주문 응답과 다르면 결제 직후 자동 취소됩니다. 한 번 결제·취소된 결제 ID는 재사용할 수 없으니 주문부터 다시 만들어 주세요.
