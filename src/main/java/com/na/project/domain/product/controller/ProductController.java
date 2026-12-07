@@ -37,7 +37,7 @@ public class ProductController {
 	 * @param request 상품 등록 요청 정보
 	 * @return 생성된 상품 정보와 201 Created 상태 코드
 	 */
-	@PostMapping
+	@PostMapping("/admin")
 	@PreAuthorize("hasRole('SUPER')")
 	public ResponseEntity<ProductResponse> create(@RequestBody @Valid ProductCreateRequest request) {
 		return ResponseEntity
@@ -73,7 +73,7 @@ public class ProductController {
 	 * @param request 상품 수정 요청 정보
 	 * @return 수정된 상품 응답
 	 */
-	@PutMapping("/{id}")
+	@PutMapping("/admin/{id}")
 	@PreAuthorize("hasRole('SUPER')")
 	public ResponseEntity<ProductResponse> update(
 		@PathVariable Long id,
@@ -88,7 +88,7 @@ public class ProductController {
 	 * @param id 삭제할 상품 ID
 	 * @return 204 No Content 응답
 	 */
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/admin/{id}")
 	@PreAuthorize("hasRole('SUPER')")
 	public ResponseEntity<Void> delete(
 		@PathVariable Long id

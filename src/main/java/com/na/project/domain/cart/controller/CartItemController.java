@@ -43,7 +43,7 @@ public class CartItemController {
 		return ResponseEntity.ok(cartItemService.getCartItems(memberId));
 	}
 
-	@PatchMapping("/items/{id}")
+	@PatchMapping("/items/{itemId}")
 	public ResponseEntity<Void> updateQuantity(@AuthenticationPrincipal Long memberId,
 		@PathVariable Long id,
 		@Valid @RequestBody CartItemUpdateRequest request) {
