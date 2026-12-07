@@ -158,5 +158,8 @@ public class OrderConcurrencyTest {
 		assertThat(updatedProduct.getStock()).isEqualTo(0);
 		assertThat(updatedProduct.getStatus()).isEqualTo(ProductStatus.SOLD_OUT);
 		assertThat(updatedProduct.getVersion()).isEqualTo(1L);
+		System.out.println("최종 상품 상태 - stock=" + updatedProduct.getStock()
+			+ ", status=" + updatedProduct.getStatus()
+			+ ", version=" + updatedProduct.getVersion());
 	}
 }
